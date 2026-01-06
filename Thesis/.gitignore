@@ -1,0 +1,46 @@
+# LaTeX auxiliary files
+*.aux
+*.log
+*.toc
+*.lof
+*.lot
+*.fls
+*.out
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+
+# Bibliography auxiliary files
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+
+# Index auxiliary files
+*.idx
+*.ilg
+*.ind
+
+# Beamer/presentation files
+*.nav
+*.snm
+*.vrb
+
+# Build directories
+_minted*/
+auto/
+
+# Latexmk
+*.latexmk
+
+# hyperref
+*.brf
+
+# minitoc
+*.maf
+*.mlf
+*.mlt
+*.mtc*
+
+# Keep the compiled PDF
+!thesis.pdf
