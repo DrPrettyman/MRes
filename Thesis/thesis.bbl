@@ -1,0 +1,137 @@
+\begin{thebibliography}{}
+
+\bibitem[Benamou et~al., 2010]{BFO10}
+Benamou, J.-D., Froese, B.~D., and Oberman, A.~M. (2010).
+\newblock Two numerical methods for the elliptic monge-ampere equation.
+\newblock {\em ESAIM: Mathematical Modelling and Numerical Analysis},
+  44(04):737--758.
+
+\bibitem[Brenier, 1991]{Brenier1991}
+Brenier, Y. (1991).
+\newblock Polar factorization and monotone rearrangement of vector-valued
+  functions.
+\newblock {\em Communications on pure and applied mathematics}, 44(4):375--417.
+
+\bibitem[Browne et~al., 2014]{BBPC14}
+Browne, P., Budd, C., Piccolo, C., and Cullen, M. (2014).
+\newblock Fast three dimensional r-adaptive mesh redistribution.
+\newblock {\em Journal of Computational Physics}, 275:174--196.
+
+\bibitem[Budd et~al., 2013]{BCW13}
+Budd, C.~J., Cullen, M., and Walsh, E. (2013).
+\newblock Monge--amp{\'e}re based moving mesh methods for numerical weather
+  prediction, with applications to the eady problem.
+\newblock {\em Journal of Computational Physics}, 236:247--270.
+
+\bibitem[Budd et~al., 2009]{BHR09}
+Budd, C.~J., Huang, W., and Russell, R.~D. (2009).
+\newblock Adaptivity with moving grids.
+\newblock {\em Acta Numerica}, 18:111--241.
+
+\bibitem[Budd and Williams, 2009]{BW09}
+Budd, C.~J. and Williams, J. (2009).
+\newblock Moving mesh generation using the parabolic monge-ampere equation.
+\newblock {\em SIAM Journal on Scientific Computing}, 31(5):3438--3465.
+
+\bibitem[Cao et~al., 2003]{CHR03}
+Cao, W., Huang, W., and Russell, R.~D. (2003).
+\newblock Approaches for generating moving adaptive meshes: location versus
+  velocity.
+\newblock {\em Applied Numerical Mathematics}, 47(2):121--138.
+
+\bibitem[Chac{\'o}n et~al., 2011]{CDF11}
+Chac{\'o}n, L., Delzanno, G.~L., and Finn, J.~M. (2011).
+\newblock Robust, multidimensional mesh-motion based on monge--kantorovich
+  equidistribution.
+\newblock {\em Monthly Weather Review}, 230(1):87--103.
+
+\bibitem[Dietachmayer and Droegemeier, 1992]{DD92}
+Dietachmayer, G. and Droegemeier, K. (1992).
+\newblock Application of continuous dynamic grid adaption techniques to
+  meteorological modeling. part i: Basic formulation and accuracy.
+\newblock {\em Journal of Computational Physics}, 120(8):1675--1706.
+
+\bibitem[Du et~al., 1999]{du1999centroidal}
+Du, Q., Faber, V., and Gunzburger, M. (1999).
+\newblock Centroidal voronoi tessellations: applications and algorithms.
+\newblock {\em SIAM review}, 41(4):637--676.
+
+\bibitem[Froese, 2012]{F12}
+Froese, B.~D. (2012).
+\newblock {\em Numerical methods for the elliptic Monge-Ampere equation and
+  optimal transport}.
+\newblock PhD thesis, Science: Department of Mathematics.
+
+\bibitem[Froese and Oberman, 2011]{FO11}
+Froese, B.~D. and Oberman, A.~M. (2011).
+\newblock Convergent finite difference solvers for viscosity solutions of the
+  elliptic monge-ampere equation in dimensions two and higher.
+\newblock {\em SIAM Journal on Numerical Analysis}, 49(4):1692--1714.
+
+\bibitem[Fryxell et~al., 2000]{fryxell2000}
+Fryxell, B., Olson, K., Ricker, P., Timmes, F., Zingale, M., Lamb, D.,
+  MacNeice, P., Rosner, R., Truran, J., and Tufo, H. (2000).
+\newblock Flash: An adaptive mesh hydrodynamics code for modeling astrophysical
+  thermonuclear flashes.
+\newblock {\em The Astrophysical Journal Supplement Series}, 131(1):273.
+
+\bibitem[Griffies et~al., 2000]{Griffies}
+Griffies, S.~M., B{\"o}ning, C., Bryan, F.~O., Chassignet, E.~P., Gerdes, R.,
+  Hasumi, H., Hirst, A., Treguier, A.-M., and Webb, D. (2000).
+\newblock Developments in ocean climate modelling.
+\newblock {\em Ocean Modelling}, 2(3):123--192.
+
+\bibitem[Jacobsen et~al., 2013]{JGRBP13}
+Jacobsen, D., Gunzburger, M., Ringler, T., Burkardt, J., and Peterson, J.
+  (2013).
+\newblock Parallel algorithms for planar and spherical delaunay construction
+  with an application to centroidal voronoi tessellations.
+\newblock {\em Geoscientific Model Development}, 6(4):1353--1365.
+
+\bibitem[Lee et~al., 2013]{LBLT13}
+Lee, T., Baines, M.~J., Langdon, S., and Tindall, M.~J. (2013).
+\newblock A moving mesh approach for modelling avascular tumour growth.
+\newblock {\em Applied Numerical Mathematics}, 72:99--114.
+
+\bibitem[Lloyd, 1982]{lloyd1982}
+Lloyd, S. (1982).
+\newblock Least squares quantization in pcm.
+\newblock {\em Information Theory, IEEE Transactions on}, 28(2):129--137.
+
+\bibitem[Power et~al., 2006]{power2006}
+Power, P., Piggott, M., Fang, F., Gorman, G., Pain, C., Marshall, D., Goddard,
+  A., and Navon, I. (2006).
+\newblock Adjoint goal-based error norms for adaptive mesh ocean modelling.
+\newblock {\em Ocean Modelling}, 15(1):3--38.
+
+\bibitem[Ringler et~al., 2008]{RJG08}
+Ringler, T., Ju, L., and Gunzburger, M. (2008).
+\newblock A multiresolution method for climate system modeling: application of
+  spherical centroidal voronoi tessellations.
+\newblock {\em Ocean Dynamics}, 58(5-6):475--498.
+
+\bibitem[Saint-Cyr et~al., 2007]{StCyr2007}
+Saint-Cyr, A., Jablonowski, C., Tufo, H., Thomas, S., and Dennis, J. (2007).
+\newblock A comparison of two shallow water models with non-conforming adaptive
+  grids: classical tests.
+\newblock Technical report.
+
+\bibitem[Tang, 2005]{T05}
+Tang, T. (2005).
+\newblock Moving mesh methods for computational fluid dynamics.
+\newblock {\em Contemporary mathematics}, 383:141--174.
+
+\bibitem[Weller, 2009]{weller2009}
+Weller, H. (2009).
+\newblock Predicting mesh density for adaptive modelling of the global
+  atmosphere.
+\newblock {\em Philosophical Transactions of the Royal Society of London A:
+  Mathematical, Physical and Engineering Sciences}, 367(1907):4523--4542.
+
+\bibitem[Weller et~al., 2015]{Hilary}
+Weller, H., Browne, P., Budd, C., and Cullen, M. (2015).
+\newblock Numerical solution of the optimal transport problem for mesh
+  generation on the sphere.
+\newblock {\em Manuscript in preparation}.
+
+\end{thebibliography}

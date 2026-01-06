@@ -1,0 +1,13 @@
+--> FOAM FATAL ERROR: 
+face 26 area does not match neighbour by 1.61929% -- possible face ordering problem.
+patch:ground my area:0.00800297 neighbour area:0.00813362 matching tolerance:0.01
+Mesh face:7106 fc:(-0.0347435 -1.77769e-16 -0.499972)
+Neighbour fc:(-0.0347497 -3.55464e-17 0.500028)
+If you are certain your matching is correct you can increase the 'matchTolerance' setting in the patch dictionary in the boundary file.
+Rerun with cyclic debug flag set for more information.
+
+    From function cyclicPolyPatch::calcTransforms()
+    in file meshes/polyMesh/polyPatches/constraint/cyclic/cyclicPolyPatch.C at line 221.
+
+FOAM exiting
+

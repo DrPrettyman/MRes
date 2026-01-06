@@ -1,0 +1,1 @@
+plot1: PMA2D for 250 timesteps with relaxation = 0.1, gamma = 1

@@ -1,0 +1,17 @@
+Experiment A: 
+use source = pow(detHess,0.5) - equiDistMean/monitorNew;
+and equiDistMean = fvc::domainIntegrate(pow(detHess,0.5))/fvc::domainIntegrate(1/monitorNew);
+to try to copy the code for PMA in some way
+
+
+Experiment B:
+use source = pow(detHess,0.5) - equiDistMean/pow(monitorNew,0.5);
+and equiDistMean = fvc::domainIntegrate(pow(detHess,0.5))/fvc::domainIntegrate(1/monitorNew);
+This seems to make more sense than experiment A
+
+
+Experiment C:
+use alpha*Phi - boostLaplacian*fvm::laplacian(Phi) - boostLaplacian*fvc::laplacian(Phi) + source
+with 
+
+

@@ -1,0 +1,34 @@
+\contentsline {chapter}{\numberline {1}Introduction}{2}{chapter.1}%
+\contentsline {section}{\numberline {1.1}The need for adaptive mesh generation}{2}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Adaptive mesh redistribution and optimal transport}{3}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}Optimal Transport}{5}{subsection.1.2.1}%
+\contentsline {section}{\numberline {1.3}Numerical solutions to the Monge-Amp\`{e}re Equation}{6}{section.1.3}%
+\contentsline {subsection}{\numberline {1.3.1}The Parabolic Monge-Amp\`{e}re Equation (PMA)}{8}{subsection.1.3.1}%
+\contentsline {subsection}{\numberline {1.3.2}A fixed-point iterative method}{9}{subsection.1.3.2}%
+\contentsline {subsection}{\numberline {1.3.3}An alternative iterative method}{10}{subsection.1.3.3}%
+\contentsline {section}{\numberline {1.4}Solutions and convergence}{11}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Motivation for research}{11}{section.1.5}%
+\contentsline {section}{\numberline {1.6}Outline}{12}{section.1.6}%
+\contentsline {chapter}{\numberline {2}Exploration of Numerical Techniques}{13}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Spatial discretisation}{13}{section.2.1}%
+\contentsline {section}{\numberline {2.2}The Parabolic Monge-Amp\`{e}re Equation (PMA)}{13}{section.2.2}%
+\contentsline {section}{\numberline {2.3}An existing fixed-point iterative method}{14}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Combining FP and PMA}{15}{section.2.4}%
+\contentsline {section}{\numberline {2.5}An alternative linearisation of the Hessian}{16}{section.2.5}%
+\contentsline {chapter}{\numberline {3}Results}{19}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Choice of monitor function}{19}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Comparison of convergence criteria}{20}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Comparison varying $\gamma $ in PMA and FP}{20}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Effect of varying $\varepsilon $ in PMA}{23}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Experiments in changing the PMA method}{24}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Experiment D}{24}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Experiment F}{25}{subsection.3.5.2}%
+\contentsline {subsection}{\numberline {3.5.3}Experiment B}{27}{subsection.3.5.3}%
+\contentsline {section}{\numberline {3.6}Comparison of the AL method to the FP and PMA methods}{29}{section.3.6}%
+\contentsline {chapter}{\numberline {4}Conclusions}{31}{chapter.4}%
+\contentsline {chapter}{\numberline {5}Future work}{33}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Alternative convergence criteria}{33}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Wider classes of monitor functions}{33}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Further application of the AL method}{34}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Lloyd's algorithm and Centroidal Voronoi Tessellations}{34}{section.5.4}%
+\contentsline {chapter}{Bibliography}{36}{figure.caption.30}%

@@ -1,0 +1,1126 @@
+\documentclass[11pt,a4paper,reqno, titlepage]{report}
+
+%% \usepackage[nottoc,numbib]{tocbibind}
+
+\usepackage{amssymb,amsmath,amsthm, mathtools}
+\usepackage[pdftex]{graphicx}
+\usepackage{wrapfig,subfig, afterpage}
+\usepackage[margin=1.45in]{geometry}
+\usepackage{color}
+\usepackage{tikz}
+\usepackage{cite}
+%\usepackage{natbib}
+%\usepackage{csquotes} % use \textquote{} or \quote{}
+
+\usepackage{hyperref}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{chngcntr}
+
+
+\usepackage{dsfont}
+%\numberwithin{equation}{chapter}
+\counterwithout{equation}{chapter}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+%\theoremstyle{definition}
+\newtheorem{dfn}[thm]{Definition}
+
+%\renewcommand{\theequation}{\Roman{equation}}
+
+\newcommand*\rfrac[2]{{}^{#1}\!/_{#2}}
+\newcommand{\ignore}[2]{\hspace{0in}#2}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\X}{\mathbf{x}}
+\newcommand{\x}{\mathbf{\xi}}
+\newcommand{\Cr}{\textcolor{red}}
+
+
+
+\usepackage{titlesec}
+	\titleformat*{\section}{\large\bfseries}
+	\titleformat*{\subsection}{\large\bfseries\itshape}
+	\titleformat*{\subsubsection}{\large\itshape}
+
+\usepackage{fancyhdr}
+	\fancypagestyle{firststyle}
+	{\fancyhf{}  \fancyfoot[C]{\footnotesize Page \thepage} }
+	\pagestyle{fancy}
+	\fancyhf{}
+	\fancyhead[R]{Joshua Prettyman}
+	\fancyhead[L]{An Optimal Transport Problem for Mesh Generation}
+	%\fancyfoot[CE,CO]{\leftmark}
+	%\fancyfoot[LE,RO]{\thepage}
+	\fancyfoot[C]{\footnotesize Page \thepage}
+	\renewcommand{\headrulewidth}{2pt}
+	\renewcommand{\footrulewidth}{1pt}
+
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+
+\makeatletter
+\renewcommand*\@makeschapterhead[1]{%
+  %\vspace*{50\p@}%
+  {\parindent \z@ \raggedright
+    \normalfont
+    \interlinepenalty\@M
+    \Huge \bfseries  #1\par\nobreak
+    \vskip 40\p@
+  }}
+\makeatother
+
+
+\begin{document}
+
+\begin{titlepage}
+    \begin{center}
+        \vspace*{2cm}        
+        \textbf{Mesh Generation Using Numerical Solutions \\of an Optimal Transport Problem}\\ \vspace{0.5cm}
+        By\\
+        \vspace{0.5cm}
+        \textbf{Joshua Prettyman}\\
+        %\emph{Mathematics of Planet Earth CDT}\\
+        \vspace{0.5cm}
+        CID number: 00825958\\ UoR ID number: 23022044\\
+        \vspace{1.0cm}
+		Project Supervisors:\\ \vspace{0.3cm}
+		\textbf{Hilary Weller} and \textbf{Phil Browne} \\ \emph{Meterology, University of Reading}
+		\vfill Thesis submitted as part of the requirements for the award of the MRes in Mathematics of Planet Earth, Imperial College London and University of Reading\\
+        \vspace{1cm}
+        \today        
+    \end{center}
+\end{titlepage}
+
+\bibliographystyle{apalike}
+%\bibliographystyle{ieeetr}
+%\bibliographystyle{plainnat}
+
+\thispagestyle{empty}
+\tableofcontents
+
+\ignore{
+\chapter*{Read this first if you don't know anything about Maths}
+
+\section*{Glossary of terms}
+
+\begin{itemize}
+\item[PDE] A PDE is a Partial Differential Equation. PDEs and ODEs (the O is for `Ordinary') both describe a system (for example ripples on water) that changes over time or space (usually $x$ for space and $t$ for time). PDEs are more complicated than ODEs because the position of something might not only depend on its position and velocity but also the position and velocity of loads of other things. Basically everything in the subject of physics is described by PDEs except for really simple things you study at school like a mass sliding down a ramp.
+
+\item[Mesh] A Mesh, or Grid, is a lattice of points (like you might find in triangular or square patterns on dotted paper) and is a very important feature of modern applied maths. If you want to plot a graph of $y=x^2$ on a computer you get something like Figure \ref{fig-xsquared} (Left), which looks really nice and smooth. Actually the figure on the left is just 100 points all connected up, the right-hand side shows the points. in this case I've evaluated the function not on a continous line but on a discrete set of points $\{-2, -1.98, -1.96, ..., 0, ..., 1.98, 2\}$ which is called a Mesh - a 1D mesh is just a ``chopped up'' line, a 2D mesh is like dotted paper. The points in the Mesh don't have to be uniformly spaced, they could be chosen according to a method. They could even be chosen randomly, if you choose enough points your graph will probably look smooth enough.
+
+\item[Numerical] Sometimes you cannot solve something \emph{analytically} so you solve it \emph{numerically}. An analytic answer to the system 
+\begin{eqnarray}
+2y + 3x &= 8\\
+7y - 4x &= -1
+\end{eqnarray}
+is $y=1,~x=2$. Some systems are too complicated to solve so you have to have some sort of method (often in the form of computer code) that finds an approximate answer which might not be exact but it will do. The equation $2x^2+7x-11=0$ has the analytic solution $x = \frac{-7 + \sqrt{137}}{4}$ for $x>0$, a computer might come up with the numerical solution $x = 1.1761750$.
+
+\item[Iterative Method] Sometimes you can't just solve an equation in one go but you have to use an \emph{iterative methed} to find a numerical solution, this works by implementing an \emph{algorithm} which repeats over and over again getting a little bit closer to the solution each time. At school you probably learned iterative methods for doing division (called `long division') and finding the square root of 2.
+
+\item[Algorithm] is a set of instructions given to a computer (mechanical or human) usually in the form of \emph{code}. For example, if you wanted the computer to print the numbers from 1 to 10 you would use something like:
+"For i in the range 1 to 10: print i". Long division is an algorithm.
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}[b]{0.45\linewidth}
+\includegraphics[width=1\textwidth]{images/xsquared.pdf}
+\end{minipage}
+\quad
+\begin{minipage}[b]{0.45\linewidth}
+\includegraphics[width=1\textwidth]{images/xsquared_markers.pdf}
+\end{minipage}
+\label{fig-xsquared}
+\end{figure}
+
+\item[Matrix] A Matrix is something like $\left(\begin{array}{cc}1&2\\3&4\end{array}\right)$ - this is a 2 by 2 matrix. You can have a 7 by 94 matrix or anything you like. The useful thing about matrices is that, say you have the system of equations:
+\begin{eqnarray}
+3x+4y+z &=& 23\\
+2x+y-3z &=& -7\\
+x+3y+8z &=& 12
+\end{eqnarray}
+you can actually write this as 
+\begin{eqnarray}
+\left(\begin{array}{ccc}
+3&4&1\\ 2&1&-3\\ 1&3&8
+\end{array}\right)
+\left(\begin{array}{c}
+x\\y\\z
+\end{array}\right) &=& \left(\begin{array}{c}
+23\\-7\\12
+\end{array}\right)
+\end{eqnarray}
+OR you could just write $A\X=\underline{b}$ where 
+\begin{eqnarray}
+A = \left(\begin{array}{ccc} 3&4&1\\ 2&1&-3\\ 1&3&8 \end{array}\right) ~~~ \underline{b} = \left(\begin{array}{c} 23\\-7\\12 \end{array}\right) ~~~ \X = \left(\begin{array}{c} x\\y\\z \end{array}\right)
+\end{eqnarray}
+Think about, say $2x=6$, to solve it we have to divide 6 by 2. Or you could think about this as multiplying 6 by $1/2$, which is the \emph{inverse} of 2. For $A\X=\underline{b}$ we get $\X=A^{-1}\underline{b}$, where $A^{-1}$ is the \emph{inverse} of the matrix $A$. It's the same thing only $2x=6$ is only one-dimensional, whereas $A\X=\underline{b}$ is three dimensional. At least it's three dimensional in this case because we used $x$, $y$ and $z$, but it could be million-dimensional. It could even be infinite dimensional.
+
+\item[Matrix solver] To solve an equation in more than one dimension (see above) you have to find the inverse of a matrix. Finding the inverse can be quite hard, especially for more than 4 dimensions. For 2 or 3 you can do it by hand, for more than four you generally use a computer. For more than about 100 or 1000 even computers struggle so they have to use an approximate numerical method to give you roughly the right answer. In this project we used a CG-solver. Let's just say that it finds the solution to an equation by finding the inverse of a matrix, and you don't need to know how it does it.
+
+\section{General idea}
+In meteorology people solve very, very complicated PDEs which describe the weather system on very, very big computers. To do this they have to use an iterative method to get an approximate numerical solution. The solution is evaluated at only certain points, given by a Mesh. The Met Office code uses a uniform square mesh where the points are all 4km apart. The problem is that some interesting development might be happening but its only 2km wide and happens to be in between two Mesh-points. They could just use a more refined Mesh where the points are only 1km apart, but this would mean $16\times$ as many points, so the calculations would take at least $16\times$ as long - no good if you want the weather forecast by 6 o'clock. Another Idea is that we could have an \emph{Adaptive Mesh}, we could make the mesh finer in areas where more interesting things are happening, moving points away from more boring areas. If the interesting thing moves, so will the points. This is what I'm trying to do in this project. 
+
+\pagebreak
+}
+
+
+
+
+
+\chapter{Introduction}
+	\section{The need for adaptive mesh generation}
+\label{sec_adaptive}
+
+Within a system of time-dependent PDEs which may arise in applications such as meteorology \cite{Hilary}, engineering, medicine \cite{LBLT13} and astrophysics \cite{fryxell2000}, there may be features that change or advance significantly during the integration of the system \cite{BHR09}. Discretising these equations on a fixed, uniform grid (such at the Lat-lon coordinate grid traditionally used in meteorology \cite{Griffies}) can pose various barriers to computational efficiency \cite{BBPC14, weller2009}: such grids may ``waste'' computational power solving equations in regions where the solution does not require high resolution to achieve low errors, or may fail to resolve important features on scales just below the grid scale. Such observations motivate the study of adaptive grid methods. Adaptive grids are generated in parallel with the equation solutions and adapt to the solutions \cite{BHR09}, they can thus resolve moving features (advancing weather fronts, for example) at fine scales whilst the rest of the computational grid remains at a coarser level. It is the use of adaptive grids which motivates this project.\\
+
+Adaptive methods come in three main flavours, $h-$, $p-$ and $r-$adaptivity \cite{T05, BW09}. $p$-adaptivity involves increasing or decreasing the order of the polynomial approximation  on each element according to a monitor function. $h$-adaptivity describes methods where points are removed, or new points added, to coarsen or to refine the grid locally. This can result in block-structured adaptivity where a rectangular grid is locally subdivided into smaller rectangles; or nonconforming adaptivity (see \cite{power2006, StCyr2007}) if new points are added in a non-uniform way which changes the structure. $r$-adaptive methods, where the $r$ stands for \emph{relocation}, or \emph{redistribution}, do not add in new mesh points but move the existing points. The basic principle of $r$-adaptive mesh generation is to find a continuous map $\mathbf{F}$ from the set of \emph{fixed} computational coordinates $\x\in\Omega_C$ onto the set of \emph{moving} physical coordinates $\X\in\Omega_P$ so that $\X= \mathbf{F}(\x,t)$.\\
+
+In this report we consider an adaptivity method based on the equidistribution problem, which makes use of solutions to the Monge-Amp\`{e}re equation. This Monge-Amp\`{e}re (MA) approach is an example of a \emph{location}-based $r$-adaptive method, where the locations of mesh points are determined by an equation (typically a non-linear differential equation) governing how the mesh point density moves. This is as opposed to fully Lagrangian methods where individual mesh points are advected with the solutions of the underlying equations. For a discussion of location-based and Lagrangian methods, see \cite{CHR03, BHR09, CDF11, LBLT13}.
+
+	\section{Adaptive mesh redistribution and optimal transport}
+
+Adaptive mesh redistribution, or $r$-adaptivity, attempts to create a new mesh by deforming an existing mesh in space whilst maintaining the number of mesh points and the topology (or connectivity) of the mesh. In this project we have implemented some $r$-adaptive methods in two dimensions by deforming an initial computational mesh $\mathcal{T}_C$ in computational space $\Omega_C\subseteq \R^2$ into a new mesh $\mathcal{T}_P$ in physical space $\Omega_P\subseteq \R^2$. The space $\Omega_C$ in this report is the unit square $\left[-\rfrac{1}{2}, \rfrac{1}{2}\right]^2$ and the computational mesh $\mathcal{T}_C$ is a uniform subdivision of the space into smaller squares. $\Omega_P$ is also the unit square $\left[-\rfrac{1}{2}, \rfrac{1}{2}\right]^2$, and $\mathcal{T}_P$ is a distorted mesh with the same connectivity as $\mathcal{T}_C$. We refer to a point $\x\in\Omega_C$ using coordinates $(\xi,\eta)$ and a point $\X\in\Omega_P$ using coordinates $(x,y)$. The analysis in this chapter can be simply extended to three dimensions, however some aspects of the algorithms described in the following chapter are derived specifically from the properties of the 2D case and the analysis of the results obtained from the implementation of those algorithms clearly apply to those particular 2D cases. \\
+\begin{figure}[ht]
+\centering
+\begin{minipage}[b]{0.45\linewidth}
+\includegraphics[width=1\textwidth]{images/monitor_initialmesh.pdf}
+\end{minipage}
+\quad
+\begin{minipage}[b]{0.45\linewidth}
+\includegraphics[width=1\textwidth]{images/monitor_distributed.pdf}
+\end{minipage}
+\caption{A contour plot of a bell-shaped monitor function plotted on the uniform rectangular mesh $\mathcal{T}_C$ on the space $[-\rfrac{1}{2}, \rfrac{1}{2}]^2$ (left); and the new mesh $\mathcal{T}_P$ equidistributed using Optimal Transport to be dense where the monitor function is high (right).}
+\label{pic_monitormesh}
+\end{figure}
+
+The problem of mesh redistribution is to find a map $\mathbf{F}:\Omega_C \rightarrow \Omega_P$ such that the image $\mathcal{T}_P=\mathbf{F}(\mathcal{T}_C)$ of the computational mesh has the properties required or desired of a mesh on which to solve the underlying equations, as illustrated in figure \ref{pic_monitormesh}. We would like for $\mathbf{F}$ to redistribute the points of the computational mesh so that there are regions in $\Omega_P$ with high densities of mesh points and other regions with low densities. In practice we expect that mesh points should be concentrated in regions where the underlying equations are exhibiting interesting, small-scale or complex features which require high resolution to solve accurately. We assume that there exists a monitor function $M(\X,t)>0$ which is proportional to the required mesh point density at time $t$. \\
+
+The map $\mathbf{F}$ will depend on the monitor function $M(\X,t)$, it will also therefore have a time dependency. At each time $t$, the map $\mathbf{F}$ will be found in order to distribute the mesh points proportionally to the specific monitor function $M(\X,t)$. This is in essence the principal of adaptive mesh redistribution since we desire that the mesh is redistributed in real time as the underlying equations evolve.
+
+\begin{algorithm}
+  \caption{Adaptive Mesh Redistribution with a static monitor function}
+  \label{alg_static}
+  \begin{algorithmic}
+  	\State Read the initial mesh $\mathcal{T}$
+	\State Considering the monitor function $M$, solve some (possibly iterative) system to find the map $\mathbf{F}$ 
+	\State $\mathcal{T} \leftarrow \mathbf{F}(\mathcal{T})$
+	\State {\bf return} the new mesh $\mathcal{T}$
+  \end{algorithmic}
+\end{algorithm}
+
+In this report we consider the \emph{static} mesh redistribution problem described by Algorithm \ref{alg_static}. The \emph{dynamic} method, described in Algorithm \ref{alg_dynamic} returns a dynamically changing mesh defined by a dynamic monitor function $M(t)$. It is simply Algorithm \ref{alg_static} repeated over discrete time steps, with a changing monitor function. Since applications which could utilise an adaptive mesh may run for millions of time steps, it is important that Algorithm \ref{alg_static} is a fast as possible. \ignore{The aim of mesh redistribution is to provide a mesh on which equations are solved, it is important that }
+
+\begin{algorithm}
+  \caption{Adaptive Mesh Redistribution with a dynamic monitor function}
+  \label{alg_dynamic}
+  \begin{algorithmic}
+  	\State Read the initial mesh $\mathcal{T}$
+  	\State $t \leftarrow 0$
+  	\While{$t<t_{\max}$}
+	\State Apply Algorithm \ref{alg_static} with monitor function $ M(t) $
+	\State // Note the mesh returned is assigned to $\mathcal{T}$.
+	\State // It is thus the `initial' mesh at the next time step.
+	\State $ t \leftarrow t +\delta t$
+	\ignore{ quod ipsum lorum coppella froglog trogdore think good frackleny habaloo galoblomashiring }
+	\EndWhile
+	\State This algorithm will have returned a sequence of meshes $\{\mathcal{T}_t\}^{t_{\max}}_{t=0}$ each defined by the monitor function at time $t$.
+  \end{algorithmic}
+\end{algorithm}
+
+In order to find the map $\mathbf{F}$ we must know which properties we require it to have. We would like that the concentration of mesh points is high where the monitor function is high; we will achieve this by requiring that the mesh $\mathcal{T}_P$ is \emph{equidistributed} with respect to the monitor function. That is, if if some non-empty set $A\in \Omega_C$ occupies a certain fraction of the whole computational space $\Omega_C$ then the corresponding image set $\mathbf{F}(A)\in\Omega_P$ occupies the same fraction of the physical space $\Omega_P$ \emph{with respect to} the monitor function. More precisely,
+\begin{eqnarray}
+	\label{equidist0}
+	\frac{\int_A d\x}{\int_{\Omega_C}d\x}=\frac{\int_{\mathbf{F}(A)}M(\X,t)d\X}{\int_{\Omega_P}M(\X,t)d\X}
+\end{eqnarray}
+\cite{BBPC14}. This will allow us to use the monitor function to control the cell volumes, which is where the adaptivity comes from. Figure \ref{pic_monitormesh} shows a mesh equidistributed with respect to a bell-shaped monitor function.
+
+\begin{lem}{\cite{BW09}}
+\label{lem_equidist}
+If the mesh $\mathcal{T}_P= \{\X\} = \{\mathbf{F}(\x)\}$ equidistributes the monitor function $M$ then it satisfies the {Equidistribution Equation}
+\begin{eqnarray}
+	\label{equidist}
+	M(\X)|J(\x)| = c ~\textrm{(const.)}
+\end{eqnarray}
+ Where $c=\frac{\int_{\Omega_P}M(\X)d\X}{\int_{\Omega_c}d\x}$ and $J(\x)$ is the Jacobian of the map from $\Omega_C$ to $\Omega_P$, given by $\nabla_\x \X$. 
+\end{lem}
+See \cite{BW09} for proof of the Lemma. Clearly $c$, $M$ and $J$ have a time dependence in moving (dynamic) mesh applications but we will drop this for simplicity whenever an expression is being considered `frozen' at time $t$, that is, when we consider the static mesh problem.
+
+
+\subsection{Optimal Transport}
+It is noted by \cite{BHR09} and \cite{CDF11} that the equdistribution principle is not alone a good basis for mesh-generation. In greater then one dimension the equdistribution principle can lead to ill-posed problems since there may be infinitely many equidistributed meshes, many of which will be unsuitable for applications. As described in \cite{BHR09} we impose the additional constraint of Optimal Transport (OT) to the equidistribution problem. OT is the condition that the new mesh points $\{\mathbf{F}(\x)\}$ move as little as possible from their initial positions $\{\x\}$. By `move as little as possible' we mean that we seek to minimise the Wasserstein metric $I$ \cite{BBPC14} where
+\begin{eqnarray}
+	\label{Wasserstein}
+	I = \int_{\Omega_C}|\mathbf{F}(\x)-\x |^2 d\x
+\end{eqnarray}
+that is, $\mathbf{F}$ is as close as possible to the identity map whilst still satisfying the equidistribution property \ref{equidist}. It is suggested that Optimal Transport (OT) is a natural choice of constraint because moving mesh points as little as possible ought to give a mesh close to the initial mesh, which can have useful properties such as orthogonality and uniformity. Furthermore, if solved exactly, OT will not cause any mesh tangling \cite{Hilary} which occurs when points move too quickly relative to each other, and OT leads to proof of existence and uniqueness of solutions \cite{BHR09}. However, it is not shown or claimed in this report that Optimal Transport is the best choice of constraint; \cite{BCW13} note that there is a vast literature on the use of different constraints. In this report we consider OT because it gives rise to a number of potentially interesting methods for obtaining an equidistributed mesh.\\
+
+\cite{Brenier1991} shows that there exists a unique mapping $\mathbf{F}:\Omega_C\rightarrow\Omega_P$ which satisfies equation \ref{equidist} and minimises $I$. Additionally, we get the following lemma:
+
+\begin{lem}{\cite{Brenier1991}}
+	\label{lem_meshpotential}
+	The mapping $\mathbf{F}:\Omega_C\rightarrow\Omega_P$ satisfying \ref{equidist} is unique and can be written as the gradient of a convex mesh potential $P$:
+	\begin{eqnarray}
+		\label{eqn_meshpotential}
+		\mathbf{F}(\x) = \nabla_\x P(\x)~~\text{and}~~\nabla_\x^2 P(\x)>0
+	\end{eqnarray}
+\end{lem}
+
+\noindent If $\X = \mathbf{F}(\x)$, as in equation \ref{equidist} and $\mathbf{F}(\x) = \nabla P(\x)$ as in equation \ref{eqn_meshpotential} then 
+\begin{eqnarray}
+	\label{hessian}
+	|J(\x)| = \det\left(\nabla \X \right) = |\nabla\nabla P(\x)| = |H(P)|
+\end{eqnarray}
+Where $H(P) = \nabla\nabla P(\x)$ denotes the Hessian of $P(\x)$, and $\nabla^2$ denotes the Laplacian operator. Note that we have omitted the $\x$ subscript when taking gradients, all gradient are assumed to be with respect to $\x$ unless otherwise denoted. The equidistribution equation \ref{equidist} with the constraint supplied by Optimal Transport then becomes the Monge-Amp\`{e}re equation
+\begin{eqnarray}
+	\label{monge}
+	M(\nabla P)|H(P)| = c ~\textrm{(const.)}
+\end{eqnarray}
+which is a fully non-linear elliptic PDE \cite{BHR09}. Finding an equidistributed mesh defined by a map $\mathbf{F}(\x)$ which satisfies the optimal transport constraint then becomes the problem of finding a solution to the Monge-Amp\`{e}re equation \ref{monge}. \\
+
+
+
+
+	\section{Numerical solutions to the Monge-Amp\`{e}re Equation}
+\label{sec-methods}
+
+The Monge-Amp\`{e}re equation (equation \ref{monge}), with $P$ convex, is a fully non-linear elliptic PDE and as such is difficult to solve accurately \cite{BBPC14}. There are many solution methods available in the literature \cite{FO11, F12, BBPC14} and many employ a Newton-type algorithm to solve a discretisation of the equation, \cite{FO11}. We are given another route to a solution if we observe that an accurate solution of the MA equation is not necessary, indeed finding such a solution is very costly and in the context of adaptive meshes the purpose of solving the MA equation is only a means of producing a mesh on which other equations can be solved. Providing that the mesh is as regular as is required by the underlying equation solver we may use a method which is cheap and provides only an approximate solution \cite{BBPC14}, or a solution to an approximate equation.\\
+
+\begin{figure}
+\begin{center}
+\begin{tikzpicture}
+% Grid
+\draw (-3,-3) rectangle (3,3);
+\draw (-3,-3) rectangle (1,1);
+\draw (-3,-3) rectangle (-1,-1);
+\draw (3,3) rectangle (-1,-1);
+\draw (3,3) rectangle (1,1);
+%\nodes
+\node at(-1.2,0.8) (1) {$\x_i$};
+\node at(1.7,-0.5) (2) {$\X_i$};
+\node at(2.03,-0.8) (3) {{\footnotesize $=\x_i+\nabla \phi(\x_i)$}};
+% circles at nodes
+\draw (-1,1) circle(2pt);
+\draw (1.7,-0.15) circle(2pt);
+% arrow with label \nabla\phi
+\draw[->, bend right=50] (1) -- (2);
+\node at(0,-0.2) {$\nabla \phi(\x_i)$};
+% dashed box
+\draw[dashed, -] (-0.9,1.1) rectangle (0.9,2.9);
+% dashed quadrilatteral
+\draw[dashed, -, bend right=50] (1.7,-0.15) -- (2.2,1.8) -- (2.5, 1.3) -- (2.4, 0) -- (1.7,-0.15);
+% Area labels
+\node at(0,2) (3) {$V_\xi$};
+\node at(2.2,0.5) (4) {$V_i$};
+% arrow between Areas
+\draw[->] (3)--(4);
+\end{tikzpicture}
+\end{center}
+\caption{An illustration of an area or volume $V_\x$ being mapped to a volume $V_i$ when points in the computational space $\Omega_C$ are translated via $\x\mapsto\x+\nabla\phi(\x)$ for a convex potential $\phi$ defined on $\Omega_C$.}
+\label{pic_transport}
+\end{figure}
+
+\cite{Hilary} pose the problem of mesh redistribution as finding a map $ \mathbf{F}:\x\rightarrow\x+\nabla \phi$, rather than $ \mathbf{F}:\x\rightarrow\nabla P$ as stated in Equation \ref{eqn_meshpotential}. The two formulations of the problems are seen to be equivalent if we define
+\begin{eqnarray*}
+	\phi(\x) &:=& P(\x) - \frac{\x^2}{2}\\
+			\Rightarrow ~ \nabla P(\x) &=& \x + \nabla\phi(\x)
+\end{eqnarray*}
+That is, rather than finding the mesh potential $P$ we are finding the displacement between it and the known function $\x^2/2$. An illustration is shown in Figure \ref{pic_transport}. The mesh shown in Figure \ref{pic_monitormesh} (right) is the result of applying the map $\x\mapsto\x+\nabla\phi(\x)$ to the mesh points of the uniform mesh shown on the left of the figure. The scalar $\phi$ used in this specific case is shown in Figure \ref{pic_bellPhi} and was found using the AL method defined in Section \ref{sec-AL}, the arrows on the contour plot show the direction and magnitude\footnote{as the relative length of the arrows} of the gradient $\nabla\phi$.\\
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{images/bellPhi.pdf}
+\caption{The scalar field $\phi$ used to create the mesh shown in Figure \ref{pic_monitormesh} (right) via the map $\x\mapsto\x+\nabla\phi(\x)$. Found using the AL method (see section \ref{sec-AL}).}
+\label{pic_bellPhi}
+\end{figure}
+
+
+With this different formulation of the problem, Equation \ref{hessian} becomes
+\begin{eqnarray}
+	\label{hessian-new}
+	|J(\x)| = \det\left(\nabla \X \right) = |\nabla(\x + \nabla\phi(\x))| = |I + \nabla^2\phi(\x))| = |I + H(\phi)|
+\end{eqnarray}
+And the Monge-Amp\`{e}re equation \ref{monge} thus becomes
+\begin{eqnarray}
+	\label{monge-new}
+	M(\X)|I+H(\phi)| = c ~\textrm{(const.)}
+\end{eqnarray}
+\cite{Hilary} note that the presence of the identity tensor in this alternative MA equation allows us to expand the Hessian term as
+\begin{eqnarray}
+\label{expand_H}
+|I+H(\phi)|=1+\nabla^2\phi+\mathcal{N}(\phi),
+\end{eqnarray}
+where $\mathcal{N}(\phi)$ collects all non-linear terms in $\phi$. This is a useful step towards linearising the MA equation. \cite{BBPC14} also note that considering the difference between the potential and the function $\x^2/2$, as we have done here, rather that the potential itself, is convenient when solving the Parabolic Monge-Amp\`{e}re (PMA) equation with periodic boundary conditions. In this report we seek to find numerical solutions to the MA equation \ref{monge-new}.
+
+		\subsection{The Parabolic Monge-Amp\`{e}re Equation (PMA)}
+\cite{BW09} introduce a parabolic relaxation of the MA equation of the form
+\begin{eqnarray}
+\label{PMA}
+\varepsilon(I-\gamma\nabla^2)Q_t = (M(\nabla Q)|H(Q)|)^{\frac{1}{d}}
+\end{eqnarray}
+where $Q_t$ is the derivative of $Q$ with respect to $t$; $H$ and $M$ are the Hessian and the Monitor function, as elsewhere in this report; and $d$ is the dimension of the space (in the implementation of this method $d=2$ since we are working in 2D). The gradient $\nabla Q(t)$ evolves towards the gradient $\nabla P$ as $t\rightarrow\infty$, where $P$ is the solution to the MA equation \ref{monge}. The $t$ in the equation is an introduced \emph{pseudo-time} variable, not the global time over which a dynamic mesh changes. Throughout this report we consider solutions to the static mesh problem where $Q$ evolves towards a solution as $t$ increases in order to equidistribute a static monitor function $M$. To solve the dynamic mesh problem this procedure would be repeated at discrete global-time steps, each time using a monitor function specific to that time, with the effect that the monitor function, and hence the mesh, change as the global-time variable increases. Instead of $Q$, \cite{BBPC14} consider the difference between $Q$ and the function $|\x|^2/2$, given by
+\begin{eqnarray}
+\phi = Q - \frac{1}{2}|\x|^2 .
+\end{eqnarray}
+This gives
+\begin{eqnarray}
+\X = \nabla Q = \nabla\phi + \x
+\end{eqnarray}
+which allows us to rewrite the PMA equation as 
+\begin{eqnarray}
+\label{PMA-new}
+\varepsilon(I-\gamma\nabla^2)\phi_t = (M(\X)|I+H(\phi)|)^{\frac{1}{d}}
+\end{eqnarray}
+as in \cite{BBPC14}. The power $\rfrac{1}{d}$ is included so that the RHS scales linearly with $Q$ to ensure that a solution exists \cite{BW09} and $\varepsilon(I-\gamma\nabla^2)$ is a smoothing operator which reduces stiffness the discretised system \cite{BHR09}.
+
+
+		\subsection{A fixed-point iterative method}
+		\label{subsec-FP}
+A fixed-point iterative method aims to give an equation of the form 
+\begin{eqnarray}
+\phi^{n+1} = f(\phi^{n})
+\end{eqnarray}
+which will give a sequence $\{\phi^0, \phi^1, ...\}$ where $\phi^n$ converges towards a fixed point of $f$. We hope to provide an $f$ such that the solution $\phi$ of the MA equation $|I+H(\phi)|= c/M$ is a fixed point. \cite{Hilary} introduce a Fixed-Point (FP) method for solving the MA equation: the Hessian term $|I+H(\phi)|$ is linearised  to find a Poisson equation which can be solved at each iteration. Here we restate Equation \ref{expand_H}:
+\begin{align*}
+|I+H(\phi)| = 1+\nabla^2\phi + \mathcal{N}(\phi). \tag{\ref{expand_H}, copy}
+\end{align*}
+Note that in 2D we have $\mathcal{N}(\phi)=|H(\phi)|$. The iterative method used by \cite{Hilary} is then based on the approximation
+\begin{eqnarray}
+\label{non-linear_approximation}
+\mathcal{N}(\phi^{n+1}) \approx \mathcal{N}(\phi^n) = |I+H(\phi^{n})| - (1+\nabla^2\phi^{n}).
+\end{eqnarray}
+That is, at each iteration we approximate the non-linear terms in the MA equation by the non-linear terms at the previous iteration. Thus we have the following approxination for $|I+H(\phi^{n+1})|$:
+\begin{eqnarray*}
+|I+H(\phi^{n+1})|&=& 1+\nabla^2\phi^{n+1} + \mathcal{N}(\phi^{n+1})\\
+&\approx & 1+\nabla^2\phi^{n+1} + \left[ |I+H(\phi^{n})| - (1+\nabla^2\phi^{n}) \right].
+\end{eqnarray*}
+Substituting this into the MA equation
+\begin{eqnarray}
+|I+H(\phi^{n+1})| &=& \frac{c^{n+1}}{M^{n+1}}
+\end{eqnarray}
+gives
+\begin{eqnarray*}
+\frac{c^{n+1}}{M^{n+1}} &=& 1+\nabla^2\phi^{n+1} + \left[ |I+H(\phi^{n})| - (1+\nabla^2\phi^{n}) \right]  \\
+\Rightarrow \,\,\,\, 1+\nabla^2\phi^{n+1} &=& (1+\nabla^2\phi^{n})  - |I+H(\phi^{n})| + \frac{c^{n+1}}{M^{n+1}}.\\
+\end{eqnarray*}
+We then make the further approximation:
+\begin{eqnarray}
+\label{monitor_approximation}
+\frac{c^{n+1}}{M^{n+1}} & \approx & \frac{c^{n}}{M^{n}}
+\end{eqnarray}
+And so at each iteration we are solving the equation
+\begin{eqnarray}
+\label{FP_equation}
+\nabla^2\phi^{n+1} & = & \nabla^2\phi^{n} - |I+H(\phi^{n})| + \frac{c^{n}}{M^{n}},
+\end{eqnarray}
+which we refer to as the FP equation. The solution to the MA equation is a fixed point of this iterative sequence. If $\phi$ is a fixed point then 
+\begin{eqnarray}
+\label{FP_equation}
+\nabla^2\phi & = & \nabla^2\phi - |I+H(\phi)| + \frac{c}{M}\\
+\Rightarrow \,\,\, |I+H(\phi)| &=& \frac{c}{M}
+\end{eqnarray}
+
+Following \cite{Hilary}, the constant (in space) $c^n$ is calculated retrospectively at the $(n+1)^{th}$ iteration in order that $\int_{\Omega_C}\textrm{RHS} = 0$, which insures a Poisson equation. We thus require that 
+\begin{eqnarray*}
+\int_{\Omega_C}\left[\nabla^2\phi^{n} - |I+H(\phi^n)| + \frac{c^n}{M^n} \right] d\xi &=& 0\\
+\Leftrightarrow \int \left[\nabla^2\phi^{n} - |I+H(\phi^n)|\right]d\x + c^n\int \frac{1}{M^n}d\x &=& 0
+\end{eqnarray*}
+since $c$ is constant over $\Omega_C$. We also note that since $\nabla^2\phi^{n}$ is the LHS of equation \ref{FP_equation} at the previous iteration, $\int_{\Omega_C}\nabla^2\phi^{n} = 0$. Rearranging then gives
+\begin{eqnarray}
+\label{FP-constant}
+c^n = \frac{\int |I+H(\phi^n)|}{\int\frac{1}{M^n}}
+\end{eqnarray}
+The use of this constant $c^n$ makes Equation \ref{FP_equation} a Poisson equation. \cite{Hilary} use a form of under-relaxation by introducing a constant $\gamma$ thus:
+\begin{eqnarray}
+\label{FP-iterative}
+\gamma\nabla^2\phi^{n+1} & = & \gamma\nabla^2\phi^{n} - |I+H(\phi^{n})| + \frac{c^{n}}{M^{n}}
+\end{eqnarray}
+which will have no effect on the converged solution but will change the convergence of the FP iterations. A larger value of $\gamma$ will slow down convergence by decreasing the effect of the source term which is where the dependence on the monitor function comes from. In this case the mesh points will move more slowly towards a converged solution mesh, this has the effect of improving stability of the iterative method by reducing mesh tangling \cite{Hilary}.
+
+
+		\subsection{An alternative iterative method}
+\cite{BFO10} give an iterative solution based on the Poisson equation. They define the operator $T$:
+\begin{eqnarray}
+T(\phi) = (\nabla^2)^{-1}\left( \sqrt{(\Delta\phi)^2 + 2\left(\frac{c}{M(X)} - |H(\phi)|\right)} \right)
+\end{eqnarray}
+where $(\nabla^2)^{-1}$ is the inverse of the Laplacian operator $\nabla^2$, and prove that if $\phi$ is convex and satisfies the Monge-Amp\`{e}re equation
+\begin{eqnarray}
+|H(\phi)|=\frac{c}{M(X)}
+\end{eqnarray}
+then it is a fixed point of $T$. Their method then consists of iterating $\phi^{n+1} = T(\phi^n)$ by solving:
+\begin{eqnarray}
+\label{lin_alt}
+\Delta \phi^{n+1} = \sqrt{(\Delta\phi^n)^2 + 2\left(\frac{c^n}{M(X^n)} - |H(\phi^n)|\right)}
+\end{eqnarray}
+
+
+	\section{Solutions and convergence}
+	\label{sec-solnandconv}
+	The methods described in this report require the solution for $\phi^{n+1}$, at each iteration, of an equation involving a Laplacian operator acting on $\phi^{n+1}$. This is done using a Conjugate Gradient (CG) solver with a diagonal incomplete Choleski preconditioner, as used in \cite{Hilary}. If the field $\phi^{n+1}$ is discretised over $\Omega_C$, giving the matrix $\Phi$, then a matrix equation $A\Phi=b$ and the CG solver solves it iteratively producing a sequence $\{\Phi_0, \Phi_1, ...\}$. The residual is defined by:
+\begin{eqnarray}
+i^{\text{th}}~\text{residual} ~ \coloneqq\frac{\sum_{}|b-A\Phi_i|}{\sum_{}|b|-|A\Phi_i|},
+\end{eqnarray}
+where the sum is over all cells in the mesh. The CG solver stops when the $i^{th}$ residual falls below a specified tolerance. Following \cite{Hilary} we set this to be $10^{-6}$. \\
+
+The FP method is judged to be converged when the number of iterations taken by the CG solver is $\leq 1$, effectively when the \emph{initial} (or $0^{th}$) residual is $\approx 10^{-6}$. The value of the initial residual is thus a useful measure of convergence.\\
+
+The \emph{equidistribution} $M(\X)|I+H(\phi)|$ of the mesh also measures convergence. When $\phi$ is converged to a solution of the MA equation we will have $$M(\X)|I+H(\phi)| = c \textrm{ (const.)}.$$ The spatial variation in the equidistribution is therefore a measure of convergence. We consider the \emph{equidistribution error} at each iteration of the algorithm:
+\begin{eqnarray}
+\text{equidistribution error}~ \coloneqq \frac{\sqrt{\text{Var}(M(\X)|I+H(\phi)|)}}{\text{mean}(M(\X)|I+H(\phi)|)}
+\end{eqnarray} 
+as described in \cite{BBPC14}.	
+
+	\section{Motivation for research}
+	\label{sec-motivation}
+
+There exist many methods which aim to obtain numerical solutions to the MA equation for use in $r$-adaptive mesh generation, including the three described in the previous section. In this report we implement the Fixed-Point (FP) iterative method taken from \cite{Hilary} and the relaxed Parabolic MA equation (PMA) described in \cite{BHR09, BBPC14}, both in 2D. Both of these methods contain a relaxation constant $\gamma$ which relaxes the system to improve stability. In \cite{BBPC14} and \cite{Hilary} the value of $\gamma$ is found by experimentation which may be unsuitable for applications where the value may need to be adjusted at each time step (as the monitor function changes for example). In \cite{Hilary} the value of $\gamma$ is set to be `sufficiently' large so that the FP method will work in most cases, but it is also noted that increasing the value of $\gamma$ - beyond what is necessary to ensure stability - slows down the algorithm. The PMA-based algorithm used by \cite{BBPC14} also includes smoothing the monitor function, which increases the speed of the method and the quality of the mesh.\\
+
+\cite{Hilary} note that the PMA and FP methods are similar yet have a few significant differences, they also note that there ``may be further scope for improvement by combining the best aspects of the two approaches''.\\
+
+These observations motivate this project, which aims to examine the role of the constant $\gamma$ in both the PMA and FP methods, and to examine the differences between the two methods. We are also motivated to find a method of mesh generation through solutions to the Monge-Amp\`{e}re equation which remains stable without the need to fine-tune any arbitrary constants, and achieves fast convergence for any monitor function without the need for smoothing.
+
+	\section{Outline}
+In Sections \ref{sec-PMA} and \ref{sec-FP} we implement the PMA and FP methods described in \cite{BBPC14} and \cite{Hilary} respectively. In Section \ref{sec-combine} we implement some variations on the PMA method which seek to combine aspects of the PMA and FP methods. We also, in Section \ref{sec-AL} derive an alternative linearisation of the Hessian term $|I+H(\phi)|$ to that used in the FP method, which leads to a new iterative method that we call the AL (alternate linearisation) method.\\
+
+We analyse the results from the implementation of these methods and draw conclusions. We then set out a plan for future work.
+
+
+
+
+\chapter{Exploration of Numerical Techniques}
+\label{sec-methods}
+	\section{Spatial discretisation}
+In this chapter we describe three algorithms for solving the set of non-linear algebraic equations resulting from the spatial discretisation of the MA equation. \cite{Hilary} references a number of possible spatial discretisations; in this report we use the finite volume discretisation used by \cite{Hilary}. We also follow \cite{Hilary}, \cite{BBPC14} and \cite{BHR09} in using periodic boundary conditions. We use the same spatial discretisation and boundary conditions for all three methods so that the results are consistent and fair comparisons can be drawn.
+
+	\section{The Parabolic Monge-Amp\`{e}re Equation (PMA)}
+\label{sec-PMA}
+It is noted in \cite{BW09} that the constant $c$ in the MA equation is not present in the PMA equation since the constant will `arise naturally as a constant of integration'. The addition or subtraction of a constant does not affect the mesh redistribution since only the \emph{gradient} of the mesh potential $\phi$ is important. In this report, however, we wish to compare the PMA method to the other methods described in this chapter and use the same convergence criteria; we thus seek to bound the solution $\phi$ by considering instead a PMA equation of the form
+\begin{eqnarray}
+\label{PMA-verynew}
+\varepsilon(I-\gamma\nabla^2)\phi_t = (M(\X)|I+H(\phi)|)^{\frac{1}{d}} - c
+\end{eqnarray}
+which will not affect the value of $\nabla\phi$. The constant $c$ is calculated such that 
+\begin{eqnarray}
+\int_{\Omega_C}\left[(M(\X)|I+H(\phi)|)^{\frac{1}{d}} - c\right]d\x = 0
+\end{eqnarray}
+which gives
+\begin{eqnarray}
+\label{PMA_constant}
+c = \frac{\int_{\Omega_C}(M(\X)|I+H(\phi)|)^{\frac{1}{d}}d\x}{\int_{\Omega_C}1d\x}.
+\end{eqnarray}
+In order to implement this method as a algorithm, the forward-Euler time-discretisation is used:
+\begin{eqnarray}
+\frac{d}{dt}\phi^n = \frac{\phi^{n+1}-\phi^{n}}{\delta t}.
+\end{eqnarray}
+We have used $\phi^{n+1}$ rather than $\phi(t+\delta t)$ to make the notation consistent with the other methods described in this chapter. The PMA Equation \ref{PMA-verynew} then becomes
+\begin{eqnarray}
+\label{PMA-iterative-nice}
+\varepsilon(\phi^{n+1}-\phi^{n}) - \varepsilon(\gamma\nabla^2\phi^{n+1}-\gamma\nabla^2\phi^{n}) = (M^n|I+H(\phi^n)|)^{\frac{1}{d}} - c^n
+\end{eqnarray}
+where the factor $1/\delta t$ has been incorporated into the relaxation factor $\varepsilon$, $M^n$ is the Monitor function $M(\X^n)$ where $\X^n=\x+\nabla\phi^{n}(\x)$ are the physical coordinates at the $n^{th}$ iteration. This rearranges to give the iterative method:
+\begin{eqnarray}
+\label{PMA-iterative}
+\phi^{n+1}-\gamma\nabla^2\phi^{n+1} = \phi^{n} - \gamma\nabla^2\phi^{n} + \frac{1}{\varepsilon}\left[(M^n|I+H(\phi^n)|)^{\frac{1}{d}} - c^n\right]
+\end{eqnarray}
+We can thus implement the PMA method as described in Algorithm \ref{PMA-algorithm}.
+\begin{algorithm}
+  \caption{PMA Method}
+  \label{PMA-algorithm}
+  \begin{algorithmic}
+  
+    \State Set $\phi=0$
+    \While {not converged} 
+	\State Set $c^{n} \leftarrow \int_{\Omega_C}|I+H(\phi^{n})|M^{n}d\x ~/\int_{\Omega_C} 1d\x$ as in equation \ref{PMA_constant}
+
+	\State Solve equation \ref{PMA-iterative} to find $\phi^{n+1}$
+	\State
+	\State Calculate $\nabla\phi^{n+1}$ and create the new mesh
+    \State Calculate $|I+H(\phi^{n+1})|$ and $M^{n+1}$
+    \State $n\leftarrow n+1$
+    \EndWhile  
+  \end{algorithmic}
+\end{algorithm}
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+	\section{An existing fixed-point iterative method}
+\label{sec-FP}
+In \ref{subsec-FP} we describe a fixed-point iterative method which makes use of Equation \ref{FP-iterative}. This FP method, taken from \cite{Hilary}, is implemented in this report as described in Algorithm \ref{FP-algorithm}.
+
+\begin{algorithm}
+  \caption{FP Method}
+  \label{FP-algorithm}
+  \begin{algorithmic}
+  
+    \State Set $\phi=0$
+    \While {not converged} 
+	\State Set $c^{n}$ as in equation \ref{FP-constant}
+
+	\State Solve equation \ref{FP-iterative} to find $\phi^{n+1}$
+	\State
+	\State Calculate $\nabla\phi^{n+1}$ and create the new mesh
+    \State Calculate $|I+H(\phi^{n+1})|$ and $M^{n+1}$
+    \State $n\leftarrow n+1$
+    \EndWhile  
+  \end{algorithmic}
+\end{algorithm}
+
+
+
+
+
+
+	\section{Combining FP and PMA}
+	\label{sec-combine}
+	In this project we aim to examine the differences between the PMA and FP methods. We note that there are essentially three differences between the two methods, i.e. between Equation \ref{PMA-iterative-nice} and Equation \ref{FP-iterative}:
+
+	\begin{enumerate}
+	\item In the PMA equation (\ref{PMA-iterative-nice}) the term $M^n|I+H(\phi^{n})|$ is taken to the power of $1/d$ so that the Hessian scales linearly with $\phi$. Without taking this power, the equation admits separable solutions which blow up \cite{BW09}.
+	
+	\item The PMA equation also has the term $\varepsilon(\phi^{n+1}-\phi^{n})$ in addition to the Laplacian term in the FP equation (\ref{FP-iterative}).
+	
+	\item In the PMA the monitor function $M^n$ multiplies the Hessian term $|I+H(\phi^n)|$ whereas in the FP equation, $M^n$ divides the constant term $c^n$.
+	\end{enumerate}		
+	
+	In this report we experiment with three variations on the PMA or FP equation, these variations combine aspects of both the PMA and FP equations. It is hoped that the results produced by implementing these experiments may lead to a better understanding of the differences between the PMA and FP methods.\\
+	
+	We experiment with a variation of the FP method in which we include the power $1/d$:
+	\begin{eqnarray}
+	\label{combine-experiment-B}
+	\gamma\nabla^2\phi^{n+1} & = & \gamma\nabla^2\phi^{n} - \left(|I+H(\phi^{n})|\right)^{1/d} + \frac{c^{n}}{\left(M^{n}\right)^{1/d}},
+	\end{eqnarray}
+	which we call Experiment B. The justification for the power law, used by \cite{BW09}, applies, in theory, to the FP equation as well since if the mesh potential $P= \phi+|\x|^2/2$ is scaled by a factor $\alpha$, then $|I+H(\phi)|$ will scale as $\alpha^2$ (in 2D).\\
+	
+	We also consider a variation on the PMA equation where the $\varepsilon(\phi^{n+1}-\phi^{n})$ term is removed:
+	\begin{eqnarray}
+	\label{combine-experiment-D}
+	\gamma\nabla^2\phi^{n+1} & = & \gamma\nabla^2\phi^{n} - \left(M^n|I+H(\phi^{n})|\right)^{1/d} + c^{n}
+	\end{eqnarray}
+	This equation we call Experiment D. If we neglect the power $1/d$ in this equation we get 
+	\begin{eqnarray}
+	\label{combine-experiment-F}
+	\gamma\nabla^2\phi^{n+1} & = & \gamma\nabla^2\phi^{n} - M^n|I+H(\phi^{n})| + c^{n}
+	\end{eqnarray}
+	which is very similar to the FP equation, in fact the only difference is the position of the monitor function. We call this equation Experiment F. Despite the different position of the term $M^n$, we note that a solution of the MA equation is a fixed point of Equation \ref{combine-experiment-F}.\\
+
+
+	These three variations of the FP and PMA equations are implemented in the same way as the PMA and FP methods with the constant $c$ being found such that the integral over $\Omega_C$ of the LHS of each equation is equal to zero. 
+	
+	\section{An alternative linearisation of the Hessian}
+\label{sec-AL}
+In this report we introduce an alternative linearistion of $|I+H|$ to that in \cite{Hilary} which results in the FP method. This is motivated by the approximation made in equation \ref{non-linear_approximation} which may be unreasonable if the non-linear terms in $\phi$ and its derivatives become very large. Instead of solving an equation for $\phi$ we consider solving an equation for $\psi$ defined as the difference between $\phi$ and some initial guess $\bar{\phi}$. If our guess is close to $\phi$ then $\psi$ will be very small. Making the substitution $\phi = \bar{\phi}+\psi$ gives the following expansion of the term $|I+H(\phi)|$:
+\begin{eqnarray}
+\label{complicated-expansion}
+|I+H(\bar{\phi})| + |H(\psi)| + \left[ \psi_{xx}+\psi_{yy}+
+\bar{\phi}_{xx}\psi_{yy}+\bar{\phi}_{yy}\psi_{xx} - 2\bar{\phi}_{yx}\psi_{xy} \right].
+\end{eqnarray}
+If the bracketed part of this expression could be expressed in standard vector calculus notation there may already exist standard methods to solve the equation. It would also be much simpler notationally. The form suggests a laplacian $\nabla\cdot(A\nabla\psi)$, for some matrix $A$. If we say $A=\left( \begin{array}{cc} a & b \\ c & d \end{array} \right)$ then
+\ignore{\begin{eqnarray}
+\nabla \cdot \left( \left( \begin{array}{cc} a & b \\ c & d \end{array} \right) \nabla \psi \right) =  (a_x+c_y)\psi_x + (b_x+d_y)\psi_y + a\psi_{xx} + d\psi_{yy} + (b+c)\psi_{xy}
+\end{eqnarray}}
+\begin{eqnarray}
+\label{matrix-laplacian}
+\nabla \cdot \left( A  \nabla \psi \right) =  (a_x+c_y)\psi_x + (b_x+d_y)\psi_y + a\psi_{xx} + d\psi_{yy} + (b+c)\psi_{xy}.
+\end{eqnarray}
+If we equate the RHS of equation \ref{matrix-laplacian} to the bracketed term of equation \ref{complicated-expansion} we get a system of equations for $a$, $b$, $c$ and $d$ whose solution gives 
+\begin{eqnarray}
+\label{Matrix_A}
+A = & \left( \begin{array}{cc} 1+\bar{\phi}_{yy} & -\bar{\phi}_{xy} \\ -\bar{\phi}_{xy} & 1+\bar{\phi}_{xx} \end{array} \right) = & \left[ 1+\nabla^2\bar{\phi}\right]I - H(\bar{\phi}).
+\end{eqnarray}
+Note that we could alternatively write $A = |I+H(\bar{\phi})| (I+H(\bar{\phi}))^{-1}$ since the two expressions are equal (in 2D). The substitution $\phi = \bar{\phi}+\psi$ therefore gives us the expansion
+\begin{eqnarray}
+\label{expansion}
+|I+H(\phi)| = |I+H(\bar{\phi})| + |H(\psi)| + \nabla\cdot\left(A\nabla\psi\right).
+\end{eqnarray}
+We have found that the form of equation \ref{expansion} does not generalise to 3D. Expanding the matrix $|I+H(\bar{\phi}+\psi)|$ in 3D gives 
+\begin{eqnarray*}
+&&|I+H(\bar{\phi})|+|H(\psi)|\\
+&+&  (1+\bar{\phi}_{ii})\psi_{jj}\psi_{kk} +  \psi_{ii}(1+\bar{\phi}_{jj})(1+\bar{\phi}_{kk}) + 2 \bar{\phi}_{ii}\psi_{jj}\psi_{kk} + 2 \psi_{ii}\bar{\phi}_{jj}\bar{\phi}_{kk}\\
+&-&  (1+\bar{\phi}_{ii})(\psi_{jk} + 2\bar{\phi}_{jk})\psi_{jk} - \psi_{ii}\bar{\phi}_{jk}(2\psi_{jk}+\bar{\phi}_{jk})
+\end{eqnarray*}
+summing over the permutations $(i,j,k)\in\{(x,y,z), (y,z,x), (z,x,y)\}$. The linear terms in this expression are
+\begin{equation}
+\label{eqn_3D_linear_terms}
+|I+H(\bar{\phi})| + \psi_{ii}[ \bar{\phi}_{jj} +\bar{\phi}_{kk} +3\bar{\phi}_{jj}\bar{\phi}_{kk} -\bar{\phi}_{jk}^2 ] - 2\psi_{jk}[\bar{\phi}_{jk}+\bar{\phi}_{ii}\bar{\phi}_{jk}].
+\end{equation}
+Equating the terms in $\psi$ to the coefficients in $\nabla\cdot\left(B\nabla\psi\right)$, where $B$ is the $3\times 3$ matrix $[b_{ij}]$, ${1\leq i,j \leq 3}$, we get a system of equations for $\{b_{ij}\}$ for which no solution exists. This is because we have the mixed derivative terms $\psi_{jk}$ which do not appear in the Laplacian. It may be the case that the linear term in $\psi$ can be expressed in some other standard way: the form suggests something similar to $\nabla\cdot\left(B\nabla\psi\right)-2\nabla\times\left(B\nabla\psi\right)$.\\
+
+From the expansion in Equation \ref{expansion} we hope to derive a fixed point iterative method to find $\{\phi^n\}$ which will converge to the solution $\phi$ of the MA equation. If, in the above working we make the replace $\bar{\phi}$ by $\phi^n$ and $\phi$ by $\phi^{n+1}$, then we have an iterative equation for $\phi^{n+1}$ where $\psi$ is required to advance the solution. This makes sense for small $\psi$ because $\phi^n$ should be a reasonably good initial guess for $\phi^{n+1}$. From equation \ref{expansion} we have:
+\begin{eqnarray}
+|I+H(\phi^n)| + |H(\psi)| + \nabla\cdot\left(A^n\nabla(\phi^{n+1}-\phi^{n})\right) = \frac{c^{n+1}}{M^{n+1}}
+\end{eqnarray}
+where $A^n = \left[ 1+\nabla^2\phi^{n}\right]I - H(\phi^{n})$ as in Equation \ref{Matrix_A} and we have used the fact that $\psi = \phi^{n+1}-\phi^{n}$. Assuming $|H(\psi)|\approx 0$, which is similar to the approximation made in Equation \ref{non-linear_approximation}, and making the approximation in Equation \ref{monitor_approximation}, we get the fixed point iterations:
+\begin{eqnarray}
+\label{AL-iterative}
+\nabla\cdot\left(A^{n}\nabla\phi^{n+1}\right) = \nabla\cdot\left(A^{n}\nabla\phi^{n}\right) - |I+H(\phi^n)| + \frac{c^{n}}{M^{n}}
+\end{eqnarray}
+by the linearity of the Laplacian operator. We note that this is similar to the iterations defined in Equation \ref{FP-iterative} only the Laplacian operator $\gamma\nabla^2(\cdot)$ is replaced by $\nabla\cdot\left(A\nabla(\cdot)\right)$. The Alternative Linearisation (AL) method is defined in the same way as the FP method in Algorithm \ref{FP-algorithm} with the single difference that at each step we solve equation \ref{AL-iterative} to find $\phi^{n+1}$ rather than equation \ref{FP-iterative}.\\
+
+We note that the approximation $|H(\psi)|\approx 0$ is similar, but not equivalent to the approximation made in Equation \ref{non-linear_approximation}. In deriving the Fixed Point method we made the approximation
+\begin{eqnarray}
+\mathcal{N}(\phi^{n+1}) - \mathcal{N}(\phi^n) ~=~ \mathcal{N}(\phi^{n}+\psi) - \mathcal{N}(\phi^n) ~\approx ~  0
+\end{eqnarray}
+where $\mathcal{N}(\phi)$ denotes the non-linear terms in $|I+H(\phi)|$, and $\phi^{n}+\psi=\phi^{n+1}$. In the Alternate Linearisation we have made the approximation 
+\begin{eqnarray}
+\mathcal{N}(\phi^{n+1}-\phi^n) ~=~ \mathcal{N}(\psi) ~\approx ~ 0
+\end{eqnarray}
+That is, in the FP method we have non-linear functions of $\phi^n$, or its derivatives, which may become very large depending on the monitor function, whereas in the LA method we only have non-linear functions of the (small) difference $\psi$ between successive values of $\phi^n$. As an illustration we consider the simple non-linear function $\mathcal{N}:\phi\mapsto\phi^2$, then in the FP method we will have made the assumption 
+\begin{eqnarray*}
+(\phi^{n}+\psi)^2 - (\phi^n)^2 ~=~ 2\phi^n\psi +\psi^2 &\approx & 0
+\end{eqnarray*}
+whereas in the AL method we have $\psi^2\approx 0$, which is a much more reasonable assumption given that $\psi$ is always relatively small compared to $\phi^n$, which is dependent on the case-specific monitor function.\\
+
+As another illustration we consider the non-linear function $\mathcal{N}:\phi\mapsto|H(\phi)|$ which is relevant to our example. In the FP method we will have made the assumption 
+\begin{eqnarray*}
+|H(\phi^{n}+\psi)| - |H(\phi^n)| ~=~ |H(\phi^n)| + |H(\psi)| +  \phi^n_{xx}\psi_{yy}+\phi^n_{yy}\psi_{xx} - 2\phi^n_{yx}\psi_{xy} &\approx & 0
+\end{eqnarray*}
+whereas in the AL method we have 
+\begin{eqnarray*}
+|H(\left[\phi^{n}+\psi\right]-\phi^n)| ~=~ |H(\psi)| &\approx & 0.
+\end{eqnarray*}
+
+There is no guarantee that $|H(\psi)|=0$ will be a good approximation since this will depend specifically on $\psi$. It is possible to ensure a small error by taking very small $\psi=\epsilon\bar{\psi}$ where $\epsilon\ll 1$, that is, the difference between successive values of $\phi^n$ is very small. Then we have $$|H(\psi)|=\epsilon^2|H(\bar{\psi})|\approx 0.$$
+However, we note that although $|H(\psi)|=0$ may not always be a good approximation, it is almost certain to be a better a better approximation than is made in the derivation of the FP method.
+
+
+
+	
+	
+\chapter{Results}
+\label{sec-results}
+	\section{Choice of monitor function}
+	\label{sec-monitor}
+	\begin{figure}[ht!]
+\includegraphics[width= \linewidth]{images/monitorPlot.pdf}
+\caption{Both monitor functions shown in cross-section along the line $y=0$. The ring takes maximal values at a distance $0.25$ from the origin. The bell function takes a maximum value at the origin.}
+\label{monitor_cross}
+\end{figure}
+Meshes are generated to equidistribute a static monitor function in two dimensions on the domain $\left[-\rfrac{1}{2},\rfrac{1}{2}\right]^2$. In this report we follow \cite{BHR09} and \cite{Hilary} in using a radially symmetric monitor function of the form
+\begin{eqnarray}
+\label{monitor_eqn}
+M(\X)= 1+\alpha_1\textrm{sech}^2\left(\alpha_2\left(|\X-\X_c|^2-a^2\right)\right)
+\end{eqnarray}
+where $\X_c$ is the centre of the region. In our examples the refined region is $\left[-\rfrac{1}{2},\rfrac{1}{2}\right]^2$ and $\X_c$ is the origin. Using this form we define two different monitor functions: the \emph{ring} function, where $a=0.25$, $\alpha_1= 10$ and $\alpha_2 = 200$; and the \emph{bell} function, where $a=0$, $\alpha_1= 50$ and $\alpha_2 = 100$. Both are radially symmetric and cross-sections (along the line $y=0$) of both functions are shown in Figure \ref{monitor_cross}. We generate meshes equidistributing both monitor functions using the PMA, FP and AL methods in order to compare the convergence towards an optimally transported mesh.
+
+
+
+	\section{Comparison of convergence criteria}
+	\label{sec-comparison_conv}
+ We experimented with using the equidistribution error to define convergence in a similar way to the use of the initial residual, by setting an equidistribution error tolerance of $10^{-5}$. However, with both monitor functions used in this report there was little difference in these two approaches. Figures \ref{fig-resids} and \ref{fig-equidist} show the initial residuals and the equidistribution errors (resp.) at each iteration of the PMA, FP and AL methods when they are used to equidistribute the Ring function and the bell function. The patterns in both figures are very closely correlated, that is, examining the equidistribution errors gives little additional information over the initial residuals when using both monitor functions defined in Section \ref{sec-monitor} [Choice of monitor function]. Throughout this chapter we use the definition of convergence given in Section \ref{sec-solnandconv} [Solutions and convergence]: when the number of iterations of the CG solver is $\leq 1$ (or, when the initial residual is $\approx 10^{-6}$).
+
+
+
+
+	\section{Comparison varying $\gamma$ in PMA and FP}
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}[b]{0.45\linewidth}
+\includegraphics[width=1\textwidth]{images/Ring/FP_gamma=05/8/equiDist.pdf}
+\end{minipage}
+\quad
+\begin{minipage}[b]{0.45\linewidth}
+\includegraphics[width=1\textwidth]{images/Ring/FP_gamma=1/36/equiDist.pdf}
+\end{minipage}
+\caption{The first quarter of the bell mesh using the FP method with $\gamma=0.5$ (left) and $\gamma=1$ (right). The colour contours show the value of the equidistribution. With $\gamma=0.5$ the mesh tangled after 8 iterations whereas with $\gamma=1$ the method converged after 36 iterations (shown).}
+\label{fig-tangles}
+\end{figure}	
+	
+The PMA and FP methods were implemented with the ring monitor function and the value of the parameter $\gamma$ was varied to investigate the effect on the time taken for the mesh to converge to the solution. In the FP method it is expected that a higher value of $\gamma$ will result in slower convergence but be more stable. Figure \ref{fig-tangles} shows the result of using the FP method with the ring monitor function. With $\gamma=0.5$ (left) mesh started to tangle after 8 iterations, increasing the value of $\gamma$ to $1$ made the method stable, however, it took longer to converge than the same method with $\gamma=0.9$ (36 compared to 34 iterations). For these experiments using the ring monitor function we found that $\gamma<0.78$ resulted in mesh tangling.\\
+
+The PMA equation has an additional parameter $\varepsilon$ equivalent to $1/\delta t$ which comes from the fact that this is a time-stepping method (see Equation \ref{PMA-iterative}). The PMA method was implemented with $\varepsilon\in\{0.625, 1.25, 2.5, 10\}$, or equivalently $\delta t \in \{1.6, 0.8, 0.4, 0.1\}$. \\
+
+
+\begin{figure}[ht!]
+\includegraphics[width= \linewidth]{images/CPUTime.pdf}
+\caption{Time taken (in seconds) for the PMA and FP methods to converge using the ring monitor function with varying values of $\gamma$. The AL method, with no free parameters, is represented by the dashed line for comparison purposes. }
+\label{fig-CPU_times_1}
+\end{figure}
+
+Figure \ref{fig-CPU_times_1} shows a comparison of the times taken to reach a converged solution using the different methods. The lowest value of $\gamma$ used in each case is the lowest one such that the algorithm is still stable. The largest $\gamma$ in each case is chosen to give a good range of values which represent what is happening. As expected, a larger value of $\gamma$ resulted in an algorithm which took longer to converge, with the exception of the FP method with very low values of $\gamma$. For $0.78\leq\gamma\leq 0.9$ the FP method remained stable but was apparently not optimal. Except for these low values of $\gamma$ in the FP method, the CPU time appears to correlate linearly with $\gamma$. Further experiments were done (not shown in figure \ref{fig-CPU_times_1}) where much larger values of $\gamma$ were used: where the algorithm still converged in $\leq 1000$ iterations, the times taken suggested the same linear relationships with the value of $\gamma$ as are suggested by Figure \ref{fig-CPU_times_1}.\\
+
+\afterpage{
+\begin{figure}[]
+\centering
+\begin{minipage}[b]{0.48\linewidth}
+\includegraphics[width=1\textwidth]{images/resids_ring.pdf}
+\end{minipage}
+\quad
+\begin{minipage}[b]{0.48\linewidth}
+\includegraphics[width=1\textwidth]{images/resids_bell.pdf}
+\end{minipage}
+\caption{Initial Residuals using the Ring (left) and the Bell (right). Note that the lines for the two PMA methods (with different parameters) overlap almost perfectly and are therefore difficult to distinguish.}
+\label{fig-resids}
+\end{figure}
+
+\begin{figure}[]
+\centering
+\begin{minipage}[b]{0.48\linewidth}
+\includegraphics[width=1\textwidth]{images/equiDistTot_ring.pdf}
+\end{minipage}
+\quad
+\begin{minipage}[b]{0.48\linewidth}
+\includegraphics[width=1\textwidth]{images/equiDistTot_bell.pdf}
+\end{minipage}
+\caption{Total Equidistribution using the Ring (left) and the Bell (right). Note that the lines for the two PMA methods (with different parameters) overlap almost perfectly and are therefore difficult to distinguish.}
+\label{fig-equidist}
+\end{figure} 
+
+\begin{figure}[]
+\centering
+\begin{minipage}[b]{0.48\linewidth}
+\includegraphics[width=1\textwidth]{images/iterations_ring.pdf}
+\end{minipage}
+\quad
+\begin{minipage}[b]{0.48\linewidth}
+\includegraphics[width=1\textwidth]{images/iterations_bell.pdf}
+\end{minipage}
+\caption{Number of iterations taken by the CG solver at each iteration of the algorithm. Using the Ring (left) and the Bell (right).}
+\label{fig-iterations}
+\end{figure} 
+\clearpage
+}
+	
+
+This linear relationship between CPU time and $\gamma$ (for the PMA method) suggests that the algorithm could converge faster if it were possible to decrease $\gamma$ without losing stability. In \cite{BBPC14} the PMA method is implemented in using smoothing of the monitor function to speed convergence. This technique was replicated for $\varepsilon = 10$ and $\varepsilon=2.5$. As illustrated in Figure \ref{fig-CPU_times_1}, smoothing did speed convergence but did not allow the value of $\gamma$ to be brought any lower than is possible without smoothing. Following \cite{Hilary}, smoothing of the monitor function is not considered any further in this report since the aim is to provide a solution of the MA equation for any monitor function.
+
+
+
+
+	
+
+
+
+	\section{Effect of varying $\varepsilon$ in PMA}
+
+Figure \ref{fig-CPU_times_1} shows the PMA method implemented using four different values of $\varepsilon$. The times taken by the different implementations of the PMA method suggest that there is nothing to be gained from varying $\varepsilon$. If, given $\varepsilon$, we had a method to determine the `best' value of $\gamma$ (that which results in the fastest possible stable method) the time taken would be roughly $2.5$ seconds independent of $\varepsilon$. The results of all four implementations of the PMA method were adjusted by scaling $\gamma$ by a factor of $\varepsilon$, these values are also plotted in Figure \ref{fig-CPU_times_1}. The correlation of the adjusted results suggests that only the value of $\gamma\varepsilon$ affects the speed of the algorithm, in which case we can set $\varepsilon=1$ and vary $\gamma$ only.\\
+
+Two different PMA methods were implemented for each monitor function by changing the parameters $\gamma$ and $\varepsilon$. For the ring function we used ($\gamma=0.9$, $\varepsilon=2.5$) and ($\gamma=2.25$, $\varepsilon=1$) in both cases we have $\varepsilon\gamma = 2.25$. For the bell function we used ($\gamma=1.2$, $\varepsilon=2.5$) and ($\gamma=3$, $\varepsilon=1$) in both cases we have $\varepsilon\gamma = 3$. Figures \ref{fig-resids} and \ref{fig-equidist} show the initial residuals and the equidistribution errors over number of iterations. The figures show the two lines for the two PMA methods very close together, in fact over-lapping. These observations support the suggestion that only $\varepsilon\gamma$ affects the algorithm. Considering the PMA equation we are solving:
+\begin{eqnarray}
+\label{PMA-overload}
+\varepsilon(\phi^{n+1}-\phi^{n}) - \varepsilon\gamma(\nabla^2\phi^{n+1}-\nabla^2\phi^{n}) = (M^n|I+H(\phi^n)|)^{\frac{1}{d}} - c^n
+\end{eqnarray}
+we see that if $\gamma\varepsilon$ is the only parameter to affect the solution then the 
+\begin{eqnarray}
+\varepsilon(\phi^{n+1}-\phi^{n}) = \frac{d}{dt}\phi^n
+\end{eqnarray}
+term must have no effect. However, Figure \ref{fig-iterations} shows that, although the residuals and equidistribution error of the two PMA methods $\varepsilon=2.5$; and $\varepsilon=1$ show the same behaviour, the numbers of CG solver iterations do not. Using $\varepsilon=2.5$: the algorithm involves more difficult matrix equations for the first 35 to 40 outer iterations. The PMA method with a larger $\varepsilon$ takes $\approx 40$ CG solver iterations per iteration for at the start of the algorithm, compared to $\approx 30$ iterations for the smaller $\varepsilon$. The parameters with larger $\varepsilon$ give  more weight to the $\varepsilon(\phi^{n+1}-\phi^{n})$ term relative to the Laplacian term in the PMA equation. Although this requires more CG solver iterations in total, the overall speeds (measured in CPU seconds) of both algorithms are very similar. Using $\varepsilon=2.5$ the algorithm converged in 2.64s on for the Ring and 5.89s for the bell, compared to 2.56s and 5.8s respectively for the $\varepsilon=1$ implementations: hence the correlation of the `adjusted' PMA results in Figure \ref{fig-CPU_times_1}. Figure \ref{fig-PMAat10} shows that the meshes produced by these two sets of parameters are almost identical after 10 iterations. 
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}[b]{0.45\linewidth}
+\includegraphics[width=1\textwidth]{images/Bell/PMA_dt=04/4/equiDist.pdf}
+\includegraphics[width=1\textwidth]{images/Ring/PMA_dt=04/4/equiDist.pdf}
+\end{minipage}
+\quad
+\begin{minipage}[b]{0.45\linewidth}
+\includegraphics[width=1\textwidth]{images/Bell/PMA_dt=1/10/equiDist.pdf}
+\includegraphics[width=1\textwidth]{images/Ring/PMA_dt=1/10/equiDist.pdf}
+\end{minipage}
+\caption{The first quarter of the Bell (top) and Ring (bottom) meshes after ten iterations of the PMA method using $\varepsilon=2.5$ (left) and $\varepsilon=1$ (right). The contour plot is of the value of the equidistribution.}
+\label{fig-PMAat10}
+\end{figure}
+
+
+
+
+	\section{Experiments in changing the PMA method}
+	
+	\subsection{Experiment D}	
+	\label{sec_results_expD}
+	
+\cite{Hilary} notes that there may be scope for improvement by combining aspects of the FP and PMA methods. We have already seen that the first term in equation \ref{PMA-overload} does not appear to have an affect on the convergence of the PMA algorithm. In fact using a larger value of $\varepsilon$, which gives more weight to this term, actually increases the number of CG solver iterations required (see Figure \ref{fig-iterations}). It therefore seems reasonable to experiment with an alternative PMA equation where this term is omitted. This Experiment D is described by Equation \ref{combine-experiment-D}:
+	\begin{align*}
+	\gamma\nabla^2\phi^{n+1} = \gamma\nabla^2\phi^{n} - \left(M^n|I+H(\phi^{n})|\right)^{1/d} + c^{n}. \tag{\ref{combine-experiment-D}, copy}
+	\end{align*}
+The equation could be derived from an alternative statement of the PMA equation (Equation \ref{PMA}) where the identity matrix $I$ is omitted from the smoothing operator $\varepsilon\left(I-\gamma\nabla^2\right)$.\\
+
+Figure \ref{fig-Exp_resids} shows the initial residuals in the PMA and Experiment D methods overlapping entirely, both using the Ring function and the bell function. Figure \ref{fig-Exp_equidist} shows the same for the equidistribution errors, and Figure \ref{fig-Exp_iterations} shows the same for the number of iterations of the CG solver at each outer iteration of the algorithm. Using the Ring function, the value of $\gamma$ is set to $2.25$ in both the PMA and Experiment D methods as in both cases this was the lowest value of $\gamma$ that resulted in a stable solution. Using the bell function both methods require $\gamma\geq 3$ to remain stable. Analysis of the initial residuals, equidistribution errors and the CG solver iterations suggests no difference between Experiment D and the PMA method, using either monitor function. \\
+
+\afterpage{
+\begin{figure}[]
+\centering
+\begin{minipage}[b]{0.48\linewidth}
+\includegraphics[width=1\textwidth]{images/resids_Exp_ring.pdf}
+\end{minipage}
+\quad
+\begin{minipage}[b]{0.48\linewidth}
+\includegraphics[width=1\textwidth]{images/resids_Exp_bell.pdf}
+\end{minipage}
+\caption{Initial Residuals using the Ring (left) and the Bell (right). Note that the lines for PMA and Experiment D overlap almost perfectly and are therefore difficult to distinguish. }
+\label{fig-Exp_resids}
+\end{figure}
+
+\begin{figure}[]
+\centering
+\begin{minipage}[b]{0.48\linewidth}
+\includegraphics[width=1\textwidth]{images/equiDistTot_Exp_ring.pdf}
+\end{minipage}
+\quad
+\begin{minipage}[b]{0.48\linewidth}
+\includegraphics[width=1\textwidth]{images/equiDistTot_Exp_bell.pdf}
+\end{minipage}
+\caption{Total Equidistribution using the Ring (left) and the Bell (right). Note that the lines for PMA and Experiment D overlap almost perfectly and are therefore difficult to distinguish.}
+\label{fig-Exp_equidist}
+\end{figure} 
+
+\begin{figure}[]
+\centering
+\begin{minipage}[b]{0.48\linewidth}
+\includegraphics[width=1\textwidth]{images/iterations_Exp_ring.pdf}
+\end{minipage}
+\quad
+\begin{minipage}[b]{0.48\linewidth}
+\includegraphics[width=1\textwidth]{images/iterations_Exp_bell.pdf}
+\end{minipage}
+\caption{Number of iterations taken by the CG solver at each iteration of the algorithm. Using the Ring (left) and the Bell (right). Note that the lines for PMA and Experiment D overlap almost perfectly and are therefore difficult to distinguish.}
+\label{fig-Exp_iterations}
+\end{figure} 
+\clearpage
+}
+
+
+\begin{figure}[ht!]
+\centering
+\begin{minipage}[b]{0.45\linewidth}
+\includegraphics[width=1\textwidth]{images/Bell/Exp_F/gamma_19/4/equiDist.pdf}
+\end{minipage}
+\quad
+\begin{minipage}[b]{0.45\linewidth}
+\includegraphics[width=1\textwidth]{images/Bell/Exp_F/gamma_19/8/equiDist.pdf}
+\end{minipage}
+\caption{The first quarter of the bell mesh using Experiment F with $\gamma=19$. After 4 iterations (left) and 8 iterations (right). The colour contours show the value of the equidistribution.}
+\label{fig-Fexplosion}
+\end{figure}
+
+	\subsection{Experiment F}
+	\label{sec_results_expF}
+
+The Experiment F method uses Equation \ref{combine-experiment-F}:
+\begin{align*}
+\gamma\nabla^2\phi^{n+1} = \gamma\nabla^2\phi^{n} - M^n|I+H(\phi^{n})| + c^{n}, \tag{\ref{combine-experiment-F}, copy}
+\end{align*}
+
+ which is the same as the FP equation except for the position of the monitor function ($M^n$) which multiplies the Hessian term rather than dividing the constant term. We note in Section \ref{sec-combine} [Combining FP and PMA] that a solution of the MA equation is a fixed point of the Experiment F equation. Although we have described the Experiment F equation as a variation of the FP equation, we note that it is also essentially a variation of the PMA equation. If we conclude from our analysis of Experiment D that the $\varepsilon(\phi^{n+1}-\phi^{n})$ term in the PMA equation dose not affect the algorithm or the solutions, then when considering the PMA equation we may as well consider Equation \ref{combine-experiment-D} used in Experiment D. As noted in Section \ref{sec-combine}, the F equation is essentially the D equation without the $\rfrac{1}{d}$ power law (in the 2D case - a square root).\\
+
+Figures \ref{fig-Exp_resids}, \ref{fig-Exp_equidist} and \ref{fig-Exp_iterations} (left) show that using the ring function, Experiment F performs similarly to - in fact slightly better than - the PMA and Experiment D methods. It is suggested that taking the square root actually increases the complexity of the problem in this case. However, the plots on the right of Figures \ref{fig-Exp_resids}, \ref{fig-Exp_equidist} and \ref{fig-Exp_iterations} show that with the bell function the opposite is true: F performs similarly to the PMA and D methods, but much worse. We also note that Experiment F requires a comparatively large value of $\gamma$ to remain stable using the bell function: $\gamma=20$, compared to $\gamma=3$ for the standard PMA method. Figure \ref{fig-Fexplosion} shows the result of using $\gamma=19$, which causes the mesh to tangle after eight iterations when the points close to the origin move away from the origin very rapidly.\\
+
+	\subsection{Experiment B}
+	\label{sec_results_expB}
+
+Experiment B uses Equation \ref{combine-experiment-B}:
+\begin{align*}
+	\gamma\nabla^2\phi^{n+1} = \gamma\nabla^2\phi^{n} - \left(|I+H(\phi^{n})|\right)^{1/d} + \frac{c^{n}}{\left(M^{n}\right)^{1/d}} \tag{\ref{combine-experiment-B}, copy},
+\end{align*}
+which is the same as the FP equation only we have taken a power of $1/d$ of the Hessian and monitor function terms, similarly to the PMA method. Experiment B is implemented using the `optimal' value of $\gamma$: that which converges to a stable solution in the least time. These optimal values are $\gamma=0.78$ for the ring function and $\gamma=0.82$ for the bell function. These are much less variable than those required by the other methods, for example the FP method is fastest to converge when $\gamma=0.85$ using the ring function, but with $\gamma=2.5$ using the bell function; for Experiment F the values are $\gamma=5$ and $\gamma=20$ respectively.\\
+
+Figures \ref{fig-Exp_resids}, \ref{fig-Exp_equidist} and \ref{fig-Exp_iterations} show that Experiment B performs similarly to the FP method using the ring function. Using the bell function the FP method does not converge but the lowest value of the equidistribution error, and initial residual, is reached after 185 iterations (the mesh after 250 iterations is shown in Figure \ref{fig-FP-Bell-tangle}); however, Experiment B converged in 86 iterations. For the bell monitor function, experiment B appears to be a significant improvement over the FP method and indeed the PMA method. The Experiment B initial residuals and equidistribution errors (Figures \ref{fig-Exp_resids} and \ref{fig-Exp_equidist}) show an exponential convergence of the method. This is similar to the PMA (thus Experiment D) method which is also a straight line on the logarithmic plot; the exponential convergence of the PMA method is predicted theoretically in \cite{BW09, BBPC14}. We note that Experiment B in fact has a better rate of exponential convergence than the PMA method.\\
+
+
+
+Experiment B is implemented using a steeper bell-shaped monitor function, defined by Equation \ref{monitor_eqn}:
+\begin{align*}
+M(\X)= 1+\alpha_1\textrm{sech}^2\left(\alpha_2\left(|\X-\X_c|^2-a^2\right)\right), \tag{\ref{monitor_eqn}, copy}
+\end{align*}
+with  $a=0$, $\alpha_1= 100$ and $\alpha_2 = 200$. Figure \ref{fig-otherBell} shows the initial residuals and the number of CG-solver iterations using this steeper bell function, the PMA and AL methods are also plotted: the FP method and Experiment F did not converge using this monitor function. \\
+
+
+
+\begin{figure}[h]
+\centering
+\begin{minipage}[b]{0.45\linewidth}
+\includegraphics[width=1\textwidth]{images/resids_otherBell.pdf}
+\end{minipage}
+\quad
+\begin{minipage}[b]{0.45\linewidth}
+\includegraphics[width=1\textwidth]{images/iterations_otherBell.pdf}
+\end{minipage}
+\caption{Results from implementing Experiment B, PMA and AL methods using the new, steeper bell-shaped monitor function. The equidistribution error (left) and the number of CG-solver iterations (right).}
+\label{fig-otherBell}
+\end{figure}
+
+Figure \ref{fig-otherBell} shows that using the steeper bell function, Experiment B performs very similarly to the AL method and is an improvement over the PMA method. Experiment B is certainly an improvement over Experiment F and the FP method which do not use the $1/d$ power law and do not converge. We note that the value $\gamma=0.84$ used in Experiment B with the steeper bell function is very close to the $\gamma=0.78$ and $\gamma=0.82$ values used with the ring and bell functions respectively. A value of $\gamma=1$ is sufficient to give fast\footnote{in comparison to the FP and PMA methods}, stable convergence using all three monitor functions. If this were true for a large class of monitor functions it would allow us to simplify Experiment B (Equation \ref{combine-experiment-B}) by omitting the constant $\gamma$:
+\begin{eqnarray}
+	\nabla^2\phi^{n+1} & = & \nabla^2\phi^{n} - \left(|I+H(\phi^{n})|\right)^{1/d} + \frac{c^{n}}{\left(M^{n}\right)^{1/d}}.
+	\end{eqnarray}
+This is unlikely to be a useful simplification because it will not work for all monitor functions. The power $1/d$ is likely to improve, but not guarantee, stability since some degree of relaxation will probably be necessary for certain monitor functions, as is the case with the PMA method. Setting $\gamma=1$ in Experiment B is similar to the technique used to give stability of the FP method in \cite{Hilary} where $\gamma$ is set to sufficiently high that the method is stable for a large class of monitor functions, but significantly slows down the method in cases where a large $\gamma$ is not required. Figure \ref{fig-expB_pics} shows the initial residuals plotted for Experiment B with the `optimal' value of $\gamma$, and Experiment B with $\gamma=1$ (effectively the equation given above which omits $\gamma$), plotted together for the ring and the bell functions. Figure \ref{fig-otherBell} (left) shows the same for the steeper bell function. These figures show that if Experiment B is to converge in a similar number of iterations to the AL method then a $\gamma< 1$ must be found through trial and error. 
+
+\begin{figure}[h]
+\centering
+\begin{minipage}[b]{0.45\linewidth}
+\includegraphics[width=1\textwidth]{images/resids_expB_pics_ring.pdf}
+\end{minipage}
+\quad
+\begin{minipage}[b]{0.45\linewidth}
+\includegraphics[width=1\textwidth]{images/resids_expB_pics_bell.pdf}
+\end{minipage}
+\caption{The initial residuals for the ring (left) and bell (right) monitor functions. These plots include Experiment B with $\gamma=1$.}
+\label{fig-expB_pics}
+\end{figure}
+
+	
+	\section{Comparison of the AL method to the FP and PMA methods}
+	\label{sec-AL_is_great}
+
+\begin{figure}[h]
+\centering
+\begin{minipage}[b]{0.45\linewidth}
+\includegraphics[width=1\textwidth]{images/Bell/FP_gamma=1/18/equiDist.pdf}
+\end{minipage}
+\quad
+\begin{minipage}[b]{0.45\linewidth}
+\includegraphics[width=1\textwidth]{images/Bell/FP_gamma=25/250/equiDist.pdf}
+\end{minipage}
+\caption{The first quarter of the bell mesh using the FP method with $\gamma=1$ (left) and $\gamma=2.5$ (right). The colour contours show the value of the equidistribution. With $\gamma=1$ the mesh tangled after 18 iterations whereas with $\gamma=2.5$ the method was stable but did not converge in under 1000 iterations, the mesh after 250 iterations is shown.}
+\label{fig-FP-Bell-tangle}
+\end{figure}
+
+In figure \ref{fig-CPU_times_1} we have seen that using the ring function the FP method performs better that the PMA method, that is, it converges to an equidistributed solution more quickly, for $0.8\leq\gamma\leq 2.5$, and better than the AL method for $0.8\leq\gamma\leq 1.5$. Figure \ref{fig-resids} shows that that the FP method with $\gamma=1$ converges in fewer iterations than the PMA and AL methods when using the ring function but becomes unstable when using the bell function. Figure \ref{fig-FP-Bell-tangle} shows the result of using the FP method with the bell monitor function: with $\gamma=1$ (left) the mesh tangled after 18 iterations, increasing the value of $\gamma$ to $2.5$ made the method more stable but did not converge. By adjusting the value of $\gamma$ the PMA method is stable using the bell function but takes more than twice as many iterations to converge as it does with the ring function.\\
+
+The most striking feature of the results shown in Figure \ref{fig-resids} is that the AL method takes roughly the same number of iterations ($\approx 50$) to converge in both the ring and bell cases, and there is no arbitrary parameter $\gamma$ which must be found by experimentation. Figure \ref{fig-otherBell} shows the results of using the steeper bell function described in Section \ref{sec_results_expB} [Experiment B]: in this case the AL method converges after $\approx 150$ iterations, and in fact performs similarly to Experiment B. \\
+
+The AL method is a significant improvement over the FP method, when using the bell function, and does not require a relaxation constant. The role of the relaxation constant is effectively to slow down the method. The mesh points are transported by the gradient of the mesh potential $\phi$, as described in Lemma \ref{lem_meshpotential}. When $\nabla\phi$ is large the mesh points are transported quickly, which can lead to tangling as illustrated in Figures \ref{fig-tangles} and \ref{fig-Fexplosion}. We thus require a large $\gamma$ when the gradient of $\phi$ is very large. It would therefore be sensible to replace $\gamma$ by a scalar function $g(\nabla\phi^n)$ which defines the relaxation locally based on the size of the gradient at the previous iteration.\\
+
+We have noted in Chapter \ref{sec-methods} [Exploration of Numerical Techniques] that the equations being solved in the FP and AL methods have very similar forms due to the similar ways in which they are derived. Both equations have the form:
+\begin{eqnarray}
+L(\phi^{n+1}) = L(\phi^n) + \textrm{source term}
+\end{eqnarray}
+where $L$ is a Laplacian operator. In FP the operator is $\gamma\nabla^2(\cdot)$ and in AL the operator is $\nabla\cdot\left(A^{n}\nabla(\cdot)\right)$. We can expand these in 2D in order to compare:
+\begin{alignat}{3}
+\gamma\nabla^2 \upsilon &= &\gamma \, \upsilon_{xx}  &\,\,\,\,\,\,\,\,\,\,\,\,\,\,\,\,\,\,\,\, + \gamma \, \upsilon_{yy} & \\
+\nabla\cdot\left(A^{n}\nabla\upsilon\right) &= &(1+\phi^{n}_{yy})\upsilon_{xx} &+ (1+\phi^{n}_{xx})\upsilon_{yy} & \,\,\,\,\, - \, 2\phi^{n}_{xy}\upsilon_{xy}.
+\end{alignat}
+In the AL method we have effectively replaced $\gamma$ by something else. It is not as simple as a scalar function $g(\nabla\phi^n)$ but we note that the terms multiplying $\upsilon_{xx}$ and $\upsilon_{yy}$ are dependent on derivatives of $\phi^n$, albeit second derivatives.
+
+
+
+
+
+
+
+
+\chapter{Conclusions}
+\label{sec-conclusion}
+
+	Three algorithms are described which aim to equidistribute a mesh with respect to a given monitor function using numerical solutions of the Monge-Amp\`{e}re equation: the FP, PMA and AL methods defined in Chapter \ref{sec-methods} [Exploration of Numerical Techniques]. The FP and PMA methods include a relaxation parameter $\gamma$. Three experiments (Experiments B, D and F,  defined in Section \ref{sec-combine}) are also described, which are designed to shed light on the differences between the FP and PMA methods.\\
+	
+	All of the methods are implemented on a ring-shaped and a bell-shaped monitor function, defined in Section \ref{sec-monitor} [Choice of monitor function]. The convergence of each method is analysed by examining the initial residuals, equdistribution errors, number of CG-solver iterations, and CPU time taken.\\
+
+	From our experiments with the FP and PMA methods we conclude that both of these methods require adjustments to the arbitrary parameter $\gamma$ in order to give stable solutions on some monitor functions. If the parameter $\gamma$ is not included in the FP and PMA equation (i.e. $\gamma=1$) then both methods are unstable when using the bell-shaped monitor function. The results from Experiment D suggest that the $\varepsilon(\phi^{n+1}-\phi^{n})$ term in the PMA equation has no effect on the stability of the solutions and no significant effect on the speed of the algorithm.\\
+	
+	The results from Experiment F suggest that the power $1/d$ in the PMA equation is required to ensure a stable solution using some monitor functions. In particular, a comparison of Experiment D and Experiment F shows that the power $1/d$ significantly improves the convergence of the PMA method using the bell-shaped monitor function.\\
+	
+	From the results from Experiment B we conclude that the power $1/d$ also significantly improves the convergence of the FP method using the bell function. The power $1/d$ also makes the FP method converge exponentially, similarly to the PMA method, although the rate of convergence of Experiment B (the FP method with the power $1/d$) is greater than in the PMA method. Comparing the results from Experiment B which uses the equation
+	\begin{eqnarray*}
+	\gamma\nabla^2\phi^{n+1} & = & \gamma\nabla^2\phi^{n} - \left(|I+H(\phi^{n})|\right)^{1/d} + \frac{c^{n}}{\left(M^{n}\right)^{1/d}},
+	\end{eqnarray*}
+and Experiment D which uses the equation	
+	\begin{eqnarray*}
+	\gamma\nabla^2\phi^{n+1} & = & \gamma\nabla^2\phi^{n} - \left(M^n|I+H(\phi^{n})|\right)^{1/d} + c^{n}
+	\end{eqnarray*}
+and is similar to the PMA method, we conclude that it is the position of the monitor function $M^n$ which makes the improved FP method (Experiment B) faster to converge, and more stable\footnote{In our experiments, Experiment B required a much lower degree of relaxation than the PMA method in order to remain stable.} than the PMA method.\\
+	
+	We conclude that the AL method is stable and comparatively fast\footnote{Compared to the FP and PMA methods. We note that the AL method is actually slightly slower than the FP method using  the ring function, but is much better than the FP method using the bell function.} to converge, and does not appear to require a relaxation constant, although we have only tested this using a small sample of monitor functions. The lack of an arbitrary parameter potentially makes the AL method much more useful than the FP and PMA methods in moving-mesh applications where the monitor function changes during calculations. 
+	
+	
+\chapter{Future work}
+	\section{Alternative convergence criteria}
+	In this report we have analysed the PMA, FP and AL methods by comparing the number of iterations or CPU time taken for each method to converge to an equdistributed solution. The convergence criteria we have used is described in Section \ref{sec-solnandconv} [Solutions and convergence]. Figure \ref{fig-equidist} shows that when each method has converged (by our criteria) the equidistribution error is $\approx 10^{-5}$ in the case of the Ring function and $\approx 10^{-4}$ in the case of the Ring function. For practical applications it may be possible to considerably relax this criteria, \cite{BHR09} note that an accurate solution to the MA equation is not necessary for $r$-adaptivity. Relaxing our convergence criteria will result each method requiring fewer iterations: it may also result in different behaviour of the algorithms, and the degree of relaxation will depend on the application.\\
+	
+	In this report the methods described have been implemented such that the equidistribution $M|I+H(\phi)|$ of each cell in the mesh is evaluated at the cell centre. The equidistributed state is reached when $M|I+H(\phi)|\approx c$ (approximately equal to because there is a small equidistribution error) for every cell in the mesh. In fact there is no convincing reason for evaluating at the cell centres. Alternatively, we could evaluate $M|I+H(\phi)|-c$ at the cell vertices. The Intermediate Value Theorem gives us the result that if the sign of $M|I+H(\phi)|-c$ is not the same for every cell vertex, then we must have that $M|I+H(\phi)|=c$ at some point in the cell. \ignore{This method would require an a priori estimate of the constant $c$.} This alternative method for evaluating the equidistribution may speed up the methods described in this report. It remains a subject for future work.
+	
+	\section{Wider classes of monitor functions}
+	
+	In future work we would like to implement the methods described in this report on a wider range of different monitor functions. It would be particularly interesting to use non-symmetric functions and to investigate whether the conclusions drawn in Chapter \ref{sec-conclusion} [Conclusions] regarding the performance of the different methods still apply.
+	
+
+	\section{Further application of the AL method}
+	
+	In this report we have used methods to redistribute a 2-dimensional mesh. The obvious next step is to adapt these methods to 3D problems. The PMA method is implemented in 3D in \cite{BBPC14} and the derivation of the FP method used by \cite{Hilary} (see Section \ref{subsec-FP} [A fixed-point iterative method]) does not specifically use the dimension of the space. It is possible therefore that the FP method and hence the Experiment B method (which appears to be an improvement on the FP method) may be scaled up to 3D. In Section \ref{sec-AL} we note that the derivation of the AL method relies specifically on the fact that the calculations are in 2D since the Laplacian term $\nabla\cdot\left(A\nabla(\psi)\right)$ is determined by the linear terms in the expansion of $|I+H(\bar{\phi}+\psi)|$ in 2D. In 3D the linear terms in the expansion are given in Equation \ref{eqn_3D_linear_terms}:
+\begin{equation*}
+|I+H(\bar{\phi})| + \psi_{ii}[ \bar{\phi}_{jj} +\bar{\phi}_{kk} +3\bar{\phi}_{jj}\bar{\phi}_{kk} -\bar{\phi}_{jk}^2 ] - 2\psi_{jk}[\bar{\phi}_{jk}+\bar{\phi}_{ii}\bar{\phi}_{jk}] \tag{\ref{eqn_3D_linear_terms}, copy}
+\end{equation*}	
+	 and, it is noted, do not simplify as a Laplacian term. Thus some changes would have to be made to the AL method in order to implement the method in 3D. This should be the subject of future work.\\
+	
+	In this report the FP method is used to redistribute a mesh on the space $\left[ -\rfrac{1}{2},\rfrac{1}{2}\right]^2\subseteq\R^2$. \cite{Hilary} goes further by also implementing the FP method on the surface of a sphere. This requires some changes to the FP equations in order to take the curvature of the sphere into account. \cite{Hilary} compare their results on the sphere to a Voronoi meshing technique as described by \cite{RJG08} which makes use of Lloyd's algorithm to construct a mesh on a sphere. Spherical calculations are particularly relevant to large-scale meteorological applications since the Earth is approximately spherical. No work has been done to experiment with using the AL method on the sphere but this should be the subject of future work.
+	
+	\section{Lloyd's algorithm and Centroidal Voronoi Tessellations}
+\label{sec_CVT}
+
+In \cite{Hilary} the FP method is used to generate a mesh on the sphere: the mesh is compared to that generated using Voronoi Meshing, using Lloyd's algorithm \cite{lloyd1982}. Voronoi Meshing - or the generation of a Centroidal Voronoi Tessellation (CVT) - is presented as an alternative to $r$-adaptive methods. CVTs are naturally orthogonal by construction \ignore{(see figure \ref{CVT}, right, for example)} and can be created so that the resolution of the resulting mesh is smoothly-varying \cite{RJG08}. We here give a definition of a Voronoi Tessellation due to \cite{du1999centroidal}: 
+
+{\dfn 
+Given a space $\Omega$ with norm $|\cdot|$, the Voronoi Tessellation $\{V_i\}_{i=1}^k$ of $\Omega$ is generated from the set of $k$ points $\{z_i\in \Omega\}_{i=1}^k$ thus:
+\begin{eqnarray}
+\label{voronoi}
+ V_i = \{x\in\Omega~|~~|x-z_i|<|x-z_j|~\text{for}~j=1,...,k,~j\neq i \}
+\end{eqnarray}
+When $\Omega = \R^2$ and $|\cdot|$ is the Euclidean norm, the Voronoi tessellation is a set of polyhedra and its dual is a Delaunay Triangulation.\\
+}
+
+As noted, it is often useful to consider a CVT $\{(z_i, V_i)\}_{i=1}^k$ where the $V_i$ are the Voronoi regions generated from the $z_i$ whilst, simultaneously, the $z_i$ are the mass centres or means of the $V_i$ \cite{lloyd1982}. That is, the $z_i$ satisfy 
+$ z_i = \frac{1}{\int_{y\in V}  \rho(y)dy}\int_{y\in V_i} y \rho(y)dy$
+given a density $\rho$ on $\Omega$. This centroidal tessellation minimises the \emph{energy} or \emph{mean square error} given by
+\begin{eqnarray}
+\mathcal{F}(\{(z_i, V_i)\}_{i=1}^k) = \sum_{i=1}^k \int_{y \in V_i} \rho(y)|y-z_i|^2 dy 
+\end{eqnarray}
+\cite{du1999centroidal}. Note that to generalise to discrete $\Omega$ we may replace the integral over $y$ with a sum. \\
+
+\cite{RJG08} discuss several examples in which CVTs may be utilised in climate models, including the resolution of eddies in global ocean simulations. To create a CVT which distributes the points $z_i$ according to a monitor function, points in $\Omega$ are sampled according to a density $\rho$ and then an algorithm is applied to produce a CVT based on those points. Here we discuss Lloyd's Method described in \cite{lloyd1982} and given in Algorithm \ref{alg_lloyd}.
+
+\begin{algorithm}
+  \caption{Lloyd's algorithm}
+  \label{alg_lloyd}
+  \begin{algorithmic}
+    \State Construct the Voronoi tessellation defined by the generating points $\{z_i\}$.
+	\State Compute the centroids of the Voronoi regions. These centroids are then the new $\{z_i\}$ for the next iteration.
+	\State If the $\{z_i\}$ meet some convergence criterion, stop. Else, return to step 1.
+  \end{algorithmic}
+\end{algorithm}
+
+Figure \ref{CVT} shows (left) 256 generator points randomly distributed according to the density function $\rho((x,y)) = e^{-10(x^2+y^2)}$ on $[-1,1]^2$, and the corresponding Veronoi tessellation; and (right) a centroidal Veronoi tessellation achieved through applying Lloyd's method to the random points.\\
+
+\begin{figure}
+\includegraphics[width=\linewidth]{images/densityfunction.png}
+\caption{Reproduced from \cite{du1999centroidal}. 256 points randomly distributed according to the density function $\rho((x,y)) = e^{-10(x^2+y^2)}$ on $[-1,1]^2$ (left) and the resulting CVT after applying Lloyd's algorithm (right).}
+\label{CVT}
+\end{figure}
+
+\cite{RJG08} give examples of areas in meteorology, and other fields, where the use of CVTs is a `promising approach' to meeting the needs of high-resolution modelling requirements. However, because Lloyd's method as described in Algorithm \ref{alg_lloyd} involves computing the centroids of each Voronoi region at each iteration, it is extremely expensive \cite{JGRBP13, Hilary}. \cite{du1999centroidal} discuss several variations on Lloyd's method which combine Lloyd's algorithm with dynamical programming methods, steepest-descent search algorithms, Newton iterations and probabilistic methods. \cite{JGRBP13} describe a parallel algorithm for the construction of a Delauney triangulation (dual to a Voronoi tessellation) which is based on Lloyd's algorithm but does not require the integration over Voronoi regions and is thus markedly faster at producing CVTs.\\
+
+It is proposed that the AL method described in this report could be combined with Lloyd's method and used to speed up generation of CVTs for use in adaptive mesh applications. \cite{DD92} note that meshes generated using $r$-adaptivity can be very distorted, this problem increases on larger domains where mesh points may be moved very large distances. \cite{Hilary} note that it may be desirable, using $r$-adaptivity, to start with a mesh in which the points are already in roughly the right places. It is proposed that a CVT, generated using Lloyd's algorithm, may provide the initial mesh for $r$-adaptive methods. This is a topic for future work.
+
+
+\ignore{
+\begin{figure}[ht]
+\centering
+\begin{minipage}[b]{0.45\linewidth}
+\includegraphics[width=1\textwidth]{images/Bell/PMA_dt=04/4/equiDist.pdf}
+\includegraphics[width=1\textwidth]{images/Ring/PMA_dt=04/4/equiDist.pdf}
+\end{minipage}
+\quad
+\begin{minipage}[b]{0.45\linewidth}
+\includegraphics[width=1\textwidth]{images/Bell/FP_gamma=15/10/equiDist.pdf}
+\includegraphics[width=1\textwidth]{images/Ring/FP_gamma=085/10/equiDist.pdf}
+\end{minipage}
+\caption{The first quarter of the Bell (top) and Ring (bottom) meshes after ten iterations of the PMA (left) and the FP (right) methods.}
+\end{figure}
+}
+
+
+\addcontentsline{toc}{chapter}{Bibliography}
+\bibliography{biblio.bib}
+
+\end{document}

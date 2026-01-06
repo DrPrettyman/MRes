@@ -1,0 +1,59 @@
+MAconvergencePMA.dat: PMA dt=0.4 gamma=0.9
+MAconvergenceFP.dat : FP  dt=1.0 boost=1.0
+
+PMA1: dt=1 gamma=2.2
+PMA2: dt=1 gamma=2.5
+PMA3: dt=1 gamma=2.8
+PMA4: dt=1 gamma=3.2
+PMA5: dt=1 gamma=7.0
+
+PMA6 : dt=2 gamma=8.0
+PMA7 : dt=2 gamma=7.0
+PMA8 : dt=2 gamma=6.0
+PMA9 : dt=2 gamma=5.0
+PMA10: dt=2 gamma=4.5
+PMA11: dt=2 gamma=4.4
+
+PMA12: dt=0.1 gamma=0.5
+PMA13: dt=0.1 gamma=0.4
+PMA14: dt=0.1 gamma=0.3
+PMA15: dt=0.1 gamma=0.23
+PMA16: dt=0.1 gamma=7.0
+
+PMA01_1: dt=0.1 gamma=0.23
+PMA01_2: dt=0.1 gamma=0.3
+PMA01_3: dt=0.1 gamma=0.4
+PMA01_4: dt=0.1 gamma=0.5
+
+PMA02_1: dt=0.2 gamma=0.442
+
+PMA04_0: dt=0.4 gamma=0.882
+PMA04_1: dt=0.4 gamma=0.9
+PMA04_2: dt=0.4 gamma=1.0
+PMA04_3: dt=0.4 gamma=1.2
+
+PMA08_0: dt=0.8 gamma=1.78
+PMA08_1: dt=0.8 gamma=1.8
+PMA08_2: dt=0.8 gamma=2.0
+PMA08_3: dt=0.8 gamma=2.8
+PMA08_4: dt=0.8 gamma=3.6
+
+PMA16_1: dt=1.6 gamma=3.52
+PMA16_2: dt=1.6 gamma=3.8
+PMA16_3: dt=1.6 gamma=4.2
+PMA16_4: dt=1.6 gamma=5.0
+
+PMA32_1: dt=3.2 gamma=7.04
+
+FP1 : boost=0.78
+FP2 : boost=0.79
+FP3 : boost=0.8
+FP4 :
+FP5 : boost=0.85
+FP6 : boost=0.9
+FP7 : boost=0.95
+FP8 : boost=1.0
+FP9 : boost=1.2
+FP10: boost=2.0
+FP11: boost=3.0
+FP12: boost=3.61454
